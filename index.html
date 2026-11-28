@@ -2622,6 +2622,57 @@ kbd {
     border-color: var(--accent);
 }
 
+/* one-tap exit to the main menu, pinned to the empty top-left corner */
+.hud-home {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    pointer-events: auto;
+    color: var(--dim);
+    background: rgba(0, 0, 0, .35);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: color .15s, border-color .15s, background .15s, opacity .15s, visibility .15s;
+}
+
+.hud-home svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hud-home:hover,
+.hud-home:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    outline: none;
+}
+
+.hud.is-dim .hud-home {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* reaction mode keeps its round counter in the top-left strip; clear the button */
+.hud.is-rt-hud .hud-top .hud-side:first-child {
+    padding-left: 38px;
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 880px) {
     .home {
@@ -3992,6 +4043,15 @@ html[lang="zh-CN"] .brand-sub {
         padding-top: max(10px, env(safe-area-inset-top, 0px));
     }
 
+    .hud-home {
+        top: max(10px, env(safe-area-inset-top, 0px));
+        left: max(10px, env(safe-area-inset-left, 0px));
+    }
+
+    .hud.is-rt-hud .hud-top .hud-side:first-child {
+        padding-left: 44px;
+    }
+
     .hud-time {
         font-size: 24px;
     }
@@ -4202,6 +4262,22 @@ html[lang="zh-CN"] .brand-sub {
     .hud-top {
         padding: 5px 10px;
         align-items: center;
+    }
+
+    .hud-home {
+        top: max(8px, env(safe-area-inset-top, 0px));
+        left: max(10px, env(safe-area-inset-left, 0px));
+        width: 32px;
+        height: 32px;
+    }
+
+    .hud-home svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .hud.is-rt-hud .hud-top .hud-side:first-child {
+        padding-left: 38px;
     }
 
     .hud-lab {
@@ -12658,6 +12734,13 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
          in-game HUD
          ============================================================ -->
     <div id="abs-hud" class="hud">
+        <button id="hud-home" class="hud-home" type="button" aria-label="回到主菜单" title="回到主菜单">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M3.8 11.2 12 4.6l8.2 6.6"></path>
+                <path d="M6.4 10.4v8.9h11.2v-8.9"></path>
+                <path d="M9.9 19.3v-4.8h4.2v4.8"></path>
+            </svg>
+        </button>
         <div class="hud-top">
             <div class="hud-side">
                 <span class="hud-lab" id="hud-lab-time">时间 / 秒</span>
@@ -13874,6 +13957,7 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
         '无记录': 'no runs',
 
         /* pause */
+        '回到主菜单': 'Back to menu',
         '已暂停': 'Paused',
         '继续': 'Resume',
         '重开': 'Restart',
@@ -20281,6 +20365,7 @@ const game = new AntiBallsheetGame(
         if (tip) { tip.classList.toggle('is-on', mode === 'st'); }
         var isBallHud = st.game === 'abs' || st.game === 'bs';
         hud.classList.toggle('is-ball-hud', isBallHud);
+        hud.classList.toggle('is-rt-hud', mode === 'rt');
         syncStHudA(mode === 'st');
         syncHudSpin();
         syncHudLr();
@@ -23157,6 +23242,7 @@ const game = new AntiBallsheetGame(
         bindTap($('#pause-resume'), function () { sfx(620); resumeGame(); });
         bindTap($('#pause-restart'), function () { sfx(720); restartRun(); });
         bindTap($('#pause-settings'), function () { sfx(560); openSettingsFromPause(); });
+        bindTap($('#hud-home'), function () { sfx(320); quitToMenu(); });
         bindTap($('#pause-quit'), function () { sfx(320); quitToMenu(); });
         if (ovPause) {
             ovPause.addEventListener('pointerdown', function (e) {
