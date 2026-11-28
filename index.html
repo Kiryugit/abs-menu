@@ -393,6 +393,10 @@ label {
     --glow-target: rgba(250, 150, 200, .30);
     --grid-alpha: .055;
     --ui-blur: 3px;
+    --fs-title: 1;
+    --fs-body: 1;
+    --fs-label: 1;
+    --fs-data: 1;
     --font: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
     --mono: "Cascadia Mono", "Consolas", "JetBrains Mono", "Microsoft YaHei UI", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -12279,6 +12283,138 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
     .bc-mini { width: 34px; }
     .blur-preview { width: 52px; }
 }
+
+/* ---------- per-type font sizes ---------- */
+.font-tune {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.font-tune .bs-head {
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.font-reset {
+    flex: 0 0 auto;
+    height: 28px;
+    padding: 0 11px;
+    font-size: 9px;
+}
+
+.type-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.type-card {
+    min-width: 0;
+    padding: 9px 10px 10px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--panel) 38%, transparent);
+}
+
+.type-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.type-card-head span {
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+}
+
+.type-card-head span em {
+    margin-left: 5px;
+    color: var(--dim);
+    font-style: normal;
+    font-size: 8px;
+    letter-spacing: .1em;
+}
+
+.type-card-head b {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 500;
+}
+
+.type-preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 48px;
+    margin: 7px 0 8px;
+    overflow: hidden;
+    border: 1px solid var(--hairline, var(--line));
+    border-radius: 2px;
+    background: #080a0b;
+}
+
+.type-preview .tp-a {
+    position: absolute;
+    left: 5px;
+    top: 3px;
+    color: rgba(238, 243, 244, .26);
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: .08em;
+}
+
+.type-preview .tp-title {
+    color: var(--ink);
+    font-size: calc(19px * var(--fs-title, 1));
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.02em;
+}
+
+.type-preview .tp-body {
+    max-width: 92%;
+    color: rgba(238, 243, 244, .66);
+    font-size: calc(9.5px * var(--fs-body, 1));
+    line-height: 1.35;
+    text-align: center;
+}
+
+.type-preview .tp-label {
+    color: rgba(238, 243, 244, .48);
+    font-family: var(--mono);
+    font-size: calc(7.5px * var(--fs-label, 1));
+    letter-spacing: .13em;
+    white-space: nowrap;
+}
+
+.type-preview .tp-data {
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: calc(13px * var(--fs-data, 1));
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.type-card input[type="range"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+@media (max-width: 1000px) {
+    .type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+    .type-grid { grid-template-columns: minmax(0, 1fr); }
+    .type-preview { height: 44px; }
+}
 </style>
 </head>
 
@@ -12839,6 +12975,62 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                                     <b id="ui-blur-v">3 px</b>
                                 </label>
                                 <p class="look-note">左下角对局数据卡不会被遮罩模糊；这里只影响遮罩背后的菜单和场地。</p>
+                            </div>
+                            <div class="font-tune">
+                                <div class="bs-head">
+                                    <div>
+                                        <h3>字号</h3>
+                                        <p>四类文字分别缩放 · 滑杆即改即预览</p>
+                                    </div>
+                                    <button class="mini font-reset" id="font-reset" type="button">恢复 100%</button>
+                                </div>
+                                <div class="type-grid">
+                                    <div class="type-card">
+                                        <div class="type-card-head">
+                                            <span>标题</span>
+                                            <b id="fs-title-v">100%</b>
+                                        </div>
+                                        <div class="type-preview" aria-hidden="true">
+                                            <span class="tp-a">Aa</span>
+                                            <span class="tp-title">准备</span>
+                                        </div>
+                                        <input id="fs-title" type="range" min="85" max="115" step="1" value="100" aria-label="标题字号">
+                                    </div>
+                                    <div class="type-card">
+                                        <div class="type-card-head">
+                                            <span>正文</span>
+                                            <b id="fs-body-v">100%</b>
+                                        </div>
+                                        <div class="type-preview" aria-hidden="true">
+                                            <span class="tp-a">Aa</span>
+                                            <span class="tp-body">接球回血，压力持续上升</span>
+                                        </div>
+                                        <input id="fs-body" type="range" min="85" max="120" step="1" value="100" aria-label="正文字号">
+                                    </div>
+                                    <div class="type-card">
+                                        <div class="type-card-head">
+                                            <span>标签</span>
+                                            <b id="fs-label-v">100%</b>
+                                        </div>
+                                        <div class="type-preview" aria-hidden="true">
+                                            <span class="tp-a">Aa</span>
+                                            <span class="tp-label">MODE 02 · 记录</span>
+                                        </div>
+                                        <input id="fs-label" type="range" min="85" max="125" step="1" value="100" aria-label="标签字号">
+                                    </div>
+                                    <div class="type-card">
+                                        <div class="type-card-head">
+                                            <span>数字</span>
+                                            <b id="fs-data-v">100%</b>
+                                        </div>
+                                        <div class="type-preview" aria-hidden="true">
+                                            <span class="tp-a">Aa</span>
+                                            <span class="tp-data">5.37 秒</span>
+                                        </div>
+                                        <input id="fs-data" type="range" min="85" max="125" step="1" value="100" aria-label="数字字号">
+                                    </div>
+                                </div>
+                                <p class="look-note">只改字号，不改布局和判定；滑杆右侧的百分比就是当前缩放。</p>
                             </div>
                         </div>
 
@@ -13469,6 +13661,20 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
         '弹窗和抽屉背后的模糊程度，0 = 完全清晰': 'Blur behind dialogs and drawers. 0 = fully sharp',
         '背景模糊': 'Backdrop blur',
         '左下角对局数据卡不会被遮罩模糊；这里只影响遮罩背后的菜单和场地。': 'The in-game stat card stays sharp; this only blurs the menu and field behind overlays.',
+        '字号': 'Type size',
+        '四类文字分别缩放 · 滑杆即改即预览': 'Scale four text roles independently · previews update live',
+        '恢复 100%': 'Reset 100%',
+        '标题': 'Title',
+        '正文': 'Body',
+        '标签': 'Label',
+        '数字': 'Numbers',
+        '接球回血，压力持续上升': 'Catch heals · pressure rises',
+        'MODE 02 · 记录': 'MODE 02 · RECORD',
+        '只改字号，不改布局和判定；滑杆右侧的百分比就是当前缩放。': 'Type size only — layout and rules stay untouched. The percentage shows the current scale.',
+        '标题字号': 'Title size',
+        '正文字号': 'Body size',
+        '标签字号': 'Label size',
+        '数字字号': 'Number size',
         '生存': 'Survival',
         '第二套规则 · 同一块 600 像素场地 · 独立记录': 'Second ruleset · same 600 px field · separate records',
         '血量 + 秒得分': 'HP + score/sec',
@@ -17431,18 +17637,37 @@ const game = new AntiBallsheetGame(
 
     /* ---------------- presentation / audio preferences ---------------- */
     var UI_KEY = 'absUiPrefs';
-    var UI_DEFAULT = { bg: 'black', blur: 3 };
+    var UI_DEFAULT = { bg: 'black', blur: 3, fsTitle: 1, fsBody: 1, fsLabel: 1, fsData: 1 };
+    var FONT_LIMITS = {
+        fsTitle: [.85, 1.15],
+        fsBody: [.85, 1.20],
+        fsLabel: [.85, 1.25],
+        fsData: [.85, 1.25]
+    };
     var AUDIO_KEY = 'absAudioPrefs';
     var AUDIO_DEFAULT = { vol: 70, rate: 1, pitch: 0 };
 
+    function clampFontPref(key, value) {
+        var range = FONT_LIMITS[key];
+        if (!range || typeof value !== 'number' || !isFinite(value)) { return 1; }
+        return Math.max(range[0], Math.min(range[1], value));
+    }
+
     function readUiPrefs() {
-        var out = { bg: UI_DEFAULT.bg, blur: UI_DEFAULT.blur };
+        var out = {
+            bg: UI_DEFAULT.bg, blur: UI_DEFAULT.blur,
+            fsTitle: UI_DEFAULT.fsTitle, fsBody: UI_DEFAULT.fsBody,
+            fsLabel: UI_DEFAULT.fsLabel, fsData: UI_DEFAULT.fsData
+        };
         try {
             var raw = localStorage.getItem(UI_KEY);
             var p = raw ? JSON.parse(raw) : null;
             if (p) {
                 if (p.bg === 'black' || p.bg === 'grid') { out.bg = p.bg; }
                 if (typeof p.blur === 'number' && isFinite(p.blur)) { out.blur = Math.max(0, Math.min(24, p.blur)); }
+                ['fsTitle', 'fsBody', 'fsLabel', 'fsData'].forEach(function (key) {
+                    if (typeof p[key] === 'number' && isFinite(p[key])) { out[key] = clampFontPref(key, p[key]); }
+                });
             }
         } catch (e) { }
         return out;
@@ -17453,14 +17678,123 @@ const game = new AntiBallsheetGame(
         if (patch && typeof patch === 'object') {
             if (patch.bg === 'black' || patch.bg === 'grid') { u.bg = patch.bg; }
             if (typeof patch.blur === 'number' && isFinite(patch.blur)) { u.blur = Math.max(0, Math.min(24, patch.blur)); }
+            ['fsTitle', 'fsBody', 'fsLabel', 'fsData'].forEach(function (key) {
+                if (typeof patch[key] === 'number' && isFinite(patch[key])) { u[key] = clampFontPref(key, patch[key]); }
+            });
         }
         try { localStorage.setItem(UI_KEY, JSON.stringify(u)); } catch (e) { }
         return u;
     }
 
+    /* Scale live text without touching any size in the stylesheet. Bases are
+       measured at 100%, so responsive rules and language switches keep working. */
+    var FONT_RULES = {
+        title: 'span.logo-anti, span.logo-rest, .sub-head h2, #prep-title, .prep-name, .bs-head h3, .mi-label, .cc-name',
+        body: 'p, .mi-hint, .mi-desc, .prep-hint, .sub-foot, .look-note, .bs-col-note, .home-recent-empty',
+        label: '.mi-idx, .mi-kicker, .mi-tag, .kicker, .sub-note, .sub-meta, .pill, .home-recent-head, .home-recent-tag, .rr-i, .rr-k, .rr-d, .set-tab, .back, .prep-best span, .brand-name, .bs-head h3 em, .home-keys span'
+    };
+    var FONT_DATA_SEL = '.prep-stat b, .rr-v, .rr-v b, .stat-value, .score-value, .hud-value, .best-value, .spark-value, .cc-big';
+    var fontNodes = [];
+    var fontBases = new WeakMap();
+    var fontScaled = new WeakSet();
+    var fontRefreshTimer = 0;
+    var fontObserver = null;
+
+    function hasOwnText(el) {
+        for (var i = 0; i < el.childNodes.length; i++) {
+            var n = el.childNodes[i];
+            if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim()) { return true; }
+        }
+        return false;
+    }
+
+    function fontCategory(el) {
+        if (el.closest && el.closest('.type-card')) { return ''; }
+        if (el.closest && el.closest('.home-utils')) { return 'label'; }
+        if (el.matches(FONT_RULES.title)) { return 'title'; }
+        if (el.matches(FONT_RULES.body)) { return 'body'; }
+        if (el.matches(FONT_RULES.label)) { return 'label'; }
+        if (el.matches(FONT_DATA_SEL)) { return 'data'; }
+        var cs = getComputedStyle(el);
+        if (cs.fontVariantNumeric && cs.fontVariantNumeric.indexOf('tabular-nums') >= 0) { return 'data'; }
+        return '';
+    }
+
+    function removeOwnFontSize(el) {
+        if (fontScaled.has(el)) {
+            el.style.removeProperty('font-size');
+            fontScaled.delete(el);
+        }
+    }
+
+    function applyMeasuredFonts(prefs) {
+        var factors = {
+            title: prefs.fsTitle, body: prefs.fsBody,
+            label: prefs.fsLabel, data: prefs.fsData
+        };
+        for (var i = 0; i < fontNodes.length; i++) {
+            var el = fontNodes[i];
+            var base = fontBases.get(el);
+            var f = factors[el.__fontCat];
+            if (!base || !f) { continue; }
+            if (Math.abs(f - 1) < .001) {
+                removeOwnFontSize(el);
+            } else {
+                el.style.setProperty('font-size', (base * f) + 'px', 'important');
+                fontScaled.add(el);
+            }
+        }
+    }
+
+    function rebuildFontTargets(prefs) {
+        var list = document.querySelectorAll('body *');
+        for (var i = 0; i < fontNodes.length; i++) { removeOwnFontSize(fontNodes[i]); }
+        fontNodes = [];
+        for (var j = 0; j < list.length; j++) {
+            var el = list[j];
+            if (SKIP_FONT.test(el.tagName) || !hasOwnText(el)) { continue; }
+            var cat = fontCategory(el);
+            if (!cat) { continue; }
+            var fs = parseFloat(getComputedStyle(el).fontSize);
+            if (!(fs > 0)) { continue; }
+            el.__fontCat = cat;
+            fontBases.set(el, fs);
+            fontNodes.push(el);
+        }
+        applyMeasuredFonts(prefs);
+    }
+
+    function scheduleFontRebuild() {
+        clearTimeout(fontRefreshTimer);
+        fontRefreshTimer = setTimeout(function () {
+            rebuildFontTargets(readUiPrefs());
+        }, 90);
+    }
+
+    var SKIP_FONT = /^(SCRIPT|STYLE|CANVAS|NOSCRIPT|TEXTAREA|INPUT|OPTION)$/;
+
+    function bindFontObserver() {
+        if (fontObserver || !window.MutationObserver || !document.body) { return; }
+        fontObserver = new MutationObserver(function (rows) {
+            for (var i = 0; i < rows.length; i++) {
+                var added = rows[i].addedNodes;
+                if (!added || !added.length) { continue; }
+                for (var j = 0; j < added.length; j++) {
+                    if (added[j].nodeType === 1) { scheduleFontRebuild(); return; }
+                }
+            }
+        });
+        fontObserver.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', scheduleFontRebuild);
+    }
+
     function applyUiPrefs() {
         var u = readUiPrefs();
         document.documentElement.style.setProperty('--ui-blur', u.blur + 'px');
+        document.documentElement.style.setProperty('--fs-title', u.fsTitle);
+        document.documentElement.style.setProperty('--fs-body', u.fsBody);
+        document.documentElement.style.setProperty('--fs-label', u.fsLabel);
+        document.documentElement.style.setProperty('--fs-data', u.fsData);
         /* the field is always solid black now; only the space around it keeps
            the main-menu breathing grid, so this class stays on permanently */
         if (document.body) { document.body.classList.add('game-bg-grid'); }
@@ -17482,6 +17816,15 @@ const game = new AntiBallsheetGame(
         Array.prototype.forEach.call(document.querySelectorAll('.bg-opt'), function (b) {
             b.classList.toggle('is-on', b.getAttribute('data-bg') === u.bg);
         });
+        [['fs-title', 'fsTitle'], ['fs-body', 'fsBody'], ['fs-label', 'fsLabel'], ['fs-data', 'fsData']].forEach(function (pair) {
+            var range = document.getElementById(pair[0]);
+            var out = document.getElementById(pair[0] + '-v');
+            var pct = Math.round(u[pair[1]] * 100);
+            if (range) { range.value = String(pct); }
+            if (out) { out.textContent = pct + '%'; }
+        });
+        if (!fontNodes.length) { rebuildFontTargets(u); } else { applyMeasuredFonts(u); }
+        bindFontObserver();
     }
 
     function readAudioPrefs() {
@@ -22664,6 +23007,25 @@ const game = new AntiBallsheetGame(
             uiBlur.addEventListener('input', function () {
                 saveUiPrefs({ blur: Number(this.value) });
                 applyUiPrefs();
+            });
+        }
+        [['fs-title', 'fsTitle'], ['fs-body', 'fsBody'], ['fs-label', 'fsLabel'], ['fs-data', 'fsData']].forEach(function (pair) {
+            var el = $('#' + pair[0]);
+            if (!el) { return; }
+            el.addEventListener('input', function () {
+                var patch = {};
+                patch[pair[1]] = Number(this.value) / 100;
+                saveUiPrefs(patch);
+                applyUiPrefs();
+            });
+            el.addEventListener('change', function () { sfx(620); });
+        });
+        var fontReset = $('#font-reset');
+        if (fontReset) {
+            bindTap(fontReset, function () {
+                saveUiPrefs({ fsTitle: 1, fsBody: 1, fsLabel: 1, fsData: 1 });
+                applyUiPrefs();
+                sfx(560);
             });
         }
         ['audio-vol', 'audio-rate', 'audio-pitch'].forEach(function (id) {
