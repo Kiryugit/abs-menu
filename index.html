@@ -4389,6 +4389,60 @@ html[lang="zh-CN"] .brand-sub {
     margin-left: 4px;
 }
 
+.bs-dyn-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: .04em;
+    color: var(--dim);
+}
+.bs-dyn-head span { color: var(--ink); }
+.bs-dyn-head em { font-style: normal; opacity: .7; }
+
+.bs-dyn-bar {
+    height: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: var(--field, #000);
+}
+.bs-dyn-bar i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #fa0000, #c89600 50%, #a5ff00);
+}
+
+.bs-anchor-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+.bs-anchor-row label {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 7px 8px 8px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .015);
+    font-size: 10px;
+}
+.bs-anchor-row label:hover {
+    border-color: var(--line-strong);
+}
+.bs-anchor-row label input[type="color"] {
+    width: 100%;
+    height: 26px;
+}
+.bs-anchor-row span {
+    color: var(--ink);
+    letter-spacing: .08em;
+}
+
 .bs-col-group label.bs-ro {
     cursor: default;
 }
@@ -4397,6 +4451,32 @@ html[lang="zh-CN"] .brand-sub {
     opacity: .92;
     pointer-events: none;
     cursor: default;
+}
+
+.bs-col-head { align-items: center; }
+.bs-col-reset {
+    margin-left: auto;
+    padding: 3px 7px;
+    font-size: 8px;
+    color: var(--dim);
+}
+.bs-col-reset:hover { color: var(--accent); border-color: var(--accent-soft); }
+
+.bs-color-pick {
+    margin-top: 2px;
+    padding: 8px 10px;
+    border: 1px solid color-mix(in srgb, var(--target) 20%, var(--line));
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--target) 4%, transparent);
+}
+.bs-color-pick span { color: var(--ink); }
+.bs-color-pick em { color: var(--dim); font-size: 9.5px; }
+
+.bs-col-mini {
+    margin: 0;
+    color: rgba(234, 242, 245, .78);
+    font-size: 10px;
+    line-height: 1.55;
 }
 
 .bs-col-note {
@@ -6459,9 +6539,10 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
 }
 
 .home-recent-row .rr-v {
-    display: flex;
+    display: grid;
+    grid-template-columns: 138px minmax(0, 1fr);
     align-items: baseline;
-    gap: 9px;
+    gap: 10px;
     min-width: 0;
     color: var(--ink);
     font-size: 13px;
@@ -6469,15 +6550,18 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
 }
 .home-recent-row .rr-k {
     flex: 0 0 auto;
+    overflow: hidden;
     color: var(--dim);
     font-size: 8px;
     font-style: normal;
     letter-spacing: .08em;
     white-space: nowrap;
+    text-overflow: ellipsis;
 }
 .home-recent-row .rr-v b {
     overflow: hidden;
     font-weight: 500;
+    font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -6485,6 +6569,7 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
 .home-recent-row:first-child .rr-v b { color: var(--accent); }
 
 .home-recent-row .rr-d {
+    justify-self: end;
     color: var(--dim);
     font-size: 8px;
     letter-spacing: .06em;
@@ -6500,8 +6585,361 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
     letter-spacing: .05em;
 }
 
+/* a narrower menu reads as a column, not four stretched banners:
+   width follows the widest row, with a comfortable 520px floor */
+@media (min-width: 641px) {
+    .menu {
+        width: max-content;
+        min-width: min(100%, 520px);
+        max-width: 100%;
+    }
+}
+
+/* ---------- lower deck: player card + recent log, split in half ---------- */
+.home-lower {
+    display: grid;
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+    gap: 10px;
+    flex: 1 1 0;
+    min-height: 194px;
+    max-height: 234px;
+    min-width: 0;
+}
+
+.profile-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding: 11px 13px 9px;
+    border: 1px solid var(--hairline, var(--line));
+    border-radius: var(--r-2);
+    background:
+        radial-gradient(120% 90% at 100% 0%, rgba(250, 150, 200, .08), transparent 52%),
+        linear-gradient(145deg, rgba(255, 255, 255, .028), transparent 64%),
+        color-mix(in srgb, var(--panel) 36%, transparent);
+    overflow: hidden;
+    font-family: var(--mono);
+}
+
+.profile-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 46%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--target), var(--accent), transparent);
+    opacity: .8;
+}
+
+.profile-card::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -46px;
+    width: 130px;
+    height: 130px;
+    border: 1px solid rgba(250, 150, 200, .13);
+    border-radius: 50%;
+    box-shadow: 0 0 0 16px rgba(250, 150, 200, .025), 0 0 0 34px rgba(250, 150, 200, .018);
+    pointer-events: none;
+}
+
+.pc-head {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 12px;
+    font-size: 7px;
+    letter-spacing: .18em;
+    color: var(--faint, var(--dim));
+}
+
+.pc-kicker { color: var(--target); }
+.pc-live { display: inline-flex; align-items: center; gap: 5px; letter-spacing: .14em; }
+.pc-live i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 7px var(--accent);
+}
+
+.pc-id {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    margin-top: 7px;
+}
+
+.pc-avatar {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 1px solid rgba(250, 150, 200, .5);
+    border-radius: 50%;
+    background: #0a1015;
+    box-shadow: 0 0 0 3px rgba(250, 150, 200, .07);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.pc-avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: 50% 34%;
+    transition: filter .2s, transform .3s;
+}
+
+.pc-avatar:hover img { filter: brightness(1.06); transform: scale(1.04); }
+
+.pc-cam {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: rgba(6, 12, 16, .9);
+    border: 1px solid rgba(250, 150, 200, .45);
+    color: var(--target);
+}
+
+.pc-cam svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.pc-avatar:focus-visible { outline: 2px solid var(--target); outline-offset: 3px; }
+
+.pc-idcopy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+}
+.pc-idcopy b {
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: .14em;
+    line-height: 1.05;
+    color: var(--ink);
+}
+.pc-idcopy span {
+    font-size: 8px;
+    letter-spacing: .08em;
+    color: var(--dim);
+}
+.pc-idcopy em {
+    margin-top: 2px;
+    font-style: normal;
+    font-size: 6.5px;
+    letter-spacing: .16em;
+    color: var(--faint, var(--dim));
+}
+
+.pc-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    align-self: start;
+}
+.pc-link {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--hairline, var(--line));
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .018);
+    color: var(--dim);
+    cursor: pointer;
+    transition: color .16s, border-color .16s, background .16s, transform .16s;
+}
+.pc-link svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pc-link:hover, .pc-link:focus-visible {
+    color: var(--ink);
+    border-color: color-mix(in srgb, var(--target) 52%, var(--hairline, var(--line)));
+    background: rgba(250, 150, 200, .07);
+    transform: translateY(-1px);
+}
+.pc-link:focus-visible { outline: 1px solid var(--target); outline-offset: 2px; }
+.pc-import { color: var(--target); border-color: rgba(250, 150, 200, .28); }
+.pc-import.is-busy { color: var(--accent); border-color: var(--accent-soft); pointer-events: none; }
+
+.pc-aim {
+    position: relative;
+    z-index: 2;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px solid var(--hairline, var(--line));
+    min-height: 0;
+}
+
+.pc-aim-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 6.8px;
+    letter-spacing: .13em;
+    color: var(--faint, var(--dim));
+}
+.pc-aim-head span { color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.pc-aim-head i { font-style: normal; letter-spacing: .08em; }
+
+.pc-aim-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    margin-top: 5px;
+}
+.pc-aim-grid div {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding-right: 5px;
+    border-right: 1px solid rgba(255, 255, 255, .045);
+}
+.pc-aim-grid div:last-child { border-right: 0; }
+.pc-aim-grid b {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    white-space: nowrap;
+}
+.pc-aim-grid span {
+    font-size: 6px;
+    letter-spacing: .13em;
+    color: var(--faint, var(--dim));
+}
+
+.pc-best {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    margin-top: 4px;
+    font-size: 7px;
+    color: var(--faint, var(--dim));
+}
+.pc-best span { letter-spacing: .15em; }
+.pc-best b { font-size: 11px; font-weight: 550; color: var(--target); letter-spacing: .02em; }
+.pc-best em {
+    overflow: hidden;
+    min-width: 0;
+    font-style: normal;
+    font-size: 7px;
+    letter-spacing: .04em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pc-activity {
+    margin-top: auto;
+    padding-top: 7px;
+    border-top: 1px solid rgba(245, 241, 232, .06);
+}
+
+.pc-activity-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 6.5px;
+    letter-spacing: .16em;
+    color: var(--faint, var(--dim));
+}
+
+.pc-activity-head em {
+    font-style: normal;
+    letter-spacing: .08em;
+}
+
+.pc-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 20px;
+    margin-top: 6px;
+}
+
+.pc-bars i {
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 1px;
+    background: var(--target);
+}
+
+.pc-foot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+.pc-source {
+    overflow: hidden;
+    font-size: 6.5px;
+    letter-spacing: .1em;
+    color: var(--faint, var(--dim));
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.pc-update {
+    flex: 0 0 auto;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: color-mix(in srgb, var(--accent) 74%, transparent);
+    font-family: inherit;
+    font-size: 7px;
+    letter-spacing: .1em;
+    cursor: pointer;
+}
+.pc-update:hover, .pc-update:focus-visible { color: var(--accent); outline: none; }
+
+/* the log keeps its old visual language, just inside the right half */
+.home-lower .home-recent {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+}
+
+@media (max-width: 980px) {
+    .home-lower {
+        grid-template-columns: minmax(0, 1fr);
+        max-height: none;
+    }
+    .home-lower .home-recent { display: none; }
+}
+
 @media (max-width: 880px) {
     .home-recent { display: none; }
+}
+
+@media (max-width: 640px) {
+    .home-lower { min-height: 204px; }
+    .profile-card { padding: 10px 12px 8px; }
+    .pc-avatar { width: 48px; height: 48px; }
+    .pc-id { grid-template-columns: 48px minmax(0, 1fr) auto; }
+    .pc-idcopy b { font-size: 16px; }
+    .pc-aim-grid b { font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6510,17 +6948,17 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
 }
 
 .home .menu {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     justify-content: flex-start;
     margin-top: clamp(18px, 2.8vh, 26px);
     gap: 8px;
 }
 
 .home .menu > .mi {
-    flex: 1 1 0;
+    flex: 0 0 auto;
     min-height: 58px;
-    max-height: 84px;
-    padding: 15px 18px;
+    max-height: none;
+    padding: 12px 16px;
 }
 
 .home .menu > .mi > .mi-label {
@@ -8099,6 +8537,30 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
     font-size: 9px;
     letter-spacing: .12em;
     white-space: nowrap;
+}
+
+.stats-tab-end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-left: auto;
+    min-width: 0;
+}
+
+.stats-reset-all {
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    font-size: 9px;
+    letter-spacing: .06em;
+    border-color: rgba(255, 115, 115, .30);
+    color: #ff9b9b;
+    background: rgba(255, 70, 70, .045);
+}
+.stats-reset-all:hover {
+    border-color: rgba(255, 115, 115, .68);
+    color: #ffd0d0;
+    background: rgba(255, 70, 70, .10);
 }
 
 .stats-feed-filter {
@@ -10706,15 +11168,15 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
     }
 
     .home .menu > .mi {
-        flex: 0 0 64px;
-        min-height: 64px;
+        flex: 0 0 60px;
+        min-height: 60px;
         max-height: none;
-        padding: 14px 20px;
+        padding: 11px 20px;
     }
 
     .menu-duo {
-        flex: 0 0 86px;
-        min-height: 86px;
+        flex: 0 0 66px;
+        min-height: 66px;
         max-height: none;
     }
 
@@ -10740,6 +11202,19 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
     .home-recent {
         display: none;
     }
+    .home-lower {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .home-lower .pc-activity {
+        display: none;
+    }
+}
+
+/* short landscape windows keep the four entries playable; the card moves below the fold */
+@media (max-height: 640px) {
+    .home-lower {
+        display: none;
+    }
 }
 
 
@@ -10751,6 +11226,739 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
     .mode-tab {
         transition: none;
     }
+}
+
+/* ---------- new: reset dialog, audio defaults, compact stats header ---------- */
+.audio-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.reset-card {
+    width: min(456px, 100%);
+    padding: 20px 22px 18px;
+    border-top: 2px solid rgba(255, 96, 96, .72);
+    background:
+        radial-gradient(100% 70% at 0% 0%, rgba(255, 70, 70, .075), transparent 60%),
+        rgba(10, 13, 15, .90);
+}
+
+.reset-head {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 24px;
+    gap: 11px;
+    align-items: start;
+}
+
+.reset-warn {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255, 105, 105, .48);
+    border-radius: 50%;
+    color: #ff9b9b;
+    font-family: var(--mono);
+    font-size: 17px;
+    line-height: 1;
+    background: rgba(255, 70, 70, .075);
+}
+
+.reset-kicker {
+    display: block;
+    color: #ff9b9b;
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: .18em;
+}
+
+.reset-head h3 {
+    margin: 4px 0 0;
+    font-size: 23px;
+    line-height: 1.1;
+    letter-spacing: .08em;
+}
+
+.reset-head p {
+    margin: 6px 0 0;
+    color: var(--dim);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.reset-x {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--hairline);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--dim);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+.reset-x:hover { color: var(--ink); border-color: var(--line-strong); }
+
+.reset-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 14px;
+    border: 1px solid rgba(255, 255, 255, .075);
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .018);
+}
+.reset-list div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) 18px;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, .05);
+}
+.reset-list div:last-child { border-bottom: 0; }
+.reset-list b { font-size: 10px; letter-spacing: .04em; }
+.reset-list span { overflow: hidden; color: var(--dim); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.reset-list i { color: var(--faint, var(--dim)); font-style: normal; font-size: 7px; text-align: right; }
+
+.reset-sum {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    padding: 11px 2px 0;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .12em;
+}
+.reset-sum b { color: #ffb0b0; font-size: 17px; font-weight: 600; letter-spacing: .02em; }
+.reset-sum em { margin-left: auto; font-style: normal; font-size: 7px; color: var(--faint, var(--dim)); }
+
+.reset-keep {
+    margin: 9px 0 0;
+    padding: 8px 10px;
+    border-left: 2px solid rgba(255, 165, 80, .4);
+    background: rgba(255, 165, 80, .035);
+    color: var(--dim);
+    font-size: 8.5px;
+    line-height: 1.6;
+}
+
+.reset-phrase {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 13px;
+    font-size: 9px;
+    color: var(--dim);
+}
+.reset-phrase input {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: rgba(0, 0, 0, .28);
+    color: var(--ink);
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .08em;
+    outline: none;
+}
+.reset-phrase input:focus { border-color: rgba(255, 120, 120, .7); box-shadow: 0 0 0 1px rgba(255, 90, 90, .12); }
+.reset-phrase input.is-ok { border-color: rgba(80, 220, 160, .52); }
+
+.reset-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+.reset-confirm {
+    border-color: rgba(255, 95, 95, .46);
+    background: rgba(255, 70, 70, .10);
+    color: #ffc0c0;
+}
+.reset-confirm:hover:not(:disabled) { border-color: rgba(255, 95, 95, .9); background: rgba(255, 70, 70, .18); }
+.reset-confirm:disabled { opacity: .34; cursor: not-allowed; }
+.reset-status {
+    min-height: 13px;
+    margin: 7px 0 0;
+    color: #ffb0b0;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .08em;
+}
+
+@media (max-width: 640px) {
+    .stats-tabs { flex-wrap: wrap; align-items: flex-start; }
+    .stats-tab-end { width: 100%; margin-left: 0; justify-content: space-between; }
+    .reset-head { grid-template-columns: 30px minmax(0, 1fr) 22px; gap: 9px; }
+    .reset-warn { width: 28px; height: 28px; }
+    .reset-head h3 { font-size: 19px; }
+    .reset-list div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+    .reset-list i { display: none; }
+    .reset-card { padding: 17px 16px 14px; }
+}
+
+/* ========== 0.9.5 UI 排版修正 ========== */
+/* 首页：右栏曲线吸收余高；宽屏时整体收高并垂直居中 */
+@media (min-width: 881px) {
+    .home-side .card-current {
+        flex: 1 1 auto;
+        min-height: 316px;
+    }
+    .home-lower .home-recent {
+        height: auto;
+        align-self: stretch;
+        box-sizing: border-box;
+    }
+}
+@media (min-width: 881px) and (min-height: 780px) {
+    .screen[data-screen="home"].is-active {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .home {
+        width: 100%;
+        height: 100%;
+        max-height: 760px;
+    }
+    .home-lower {
+        max-height: none;
+    }
+}
+
+/* 外观：左侧配色组纳入统一卡片，与右侧球色区等高 */
+@media (min-width: 981px) {
+    [data-pane="look"] .slot-content .settings-container {
+        align-self: stretch;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 14px 18px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, .025), transparent 38%),
+            var(--panel);
+        justify-content: space-between;
+    }
+    [data-pane="look"] .slot-content .settings-container .setting {
+        width: 100%;
+        margin: 7px 0;
+    }
+    [data-pane="look"] .slot-content .settings-container .setting:first-child {
+        margin-top: 0;
+    }
+}
+
+/* 音效：动作按钮统一高度，避免导入与恢复按钮底边错位 */
+.sfx-actions {
+    align-items: center;
+}
+.sfx-actions > .btn,
+.sfx-actions > .sfx-file {
+    height: 42px;
+    min-height: 42px;
+    padding-top: 0;
+    padding-bottom: 0;
+    box-sizing: border-box;
+}
+
+/* 音效库只有内置音时，横向铺满一行，避免右侧大片空栏 */
+@media (min-width: 641px) {
+    .sfx-list:has(.sfx-card:only-child) .sfx-card {
+        grid-column: 1 / -1;
+        min-height: 54px;
+    }
+    .sfx-list:has(.sfx-card:only-child) .sfx-pick {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding-top: 0;
+        padding-bottom: 0;
+        min-height: 52px;
+        box-sizing: border-box;
+        padding-right: 18px;
+    }
+    .sfx-list:has(.sfx-card:only-child) .sfx-pick .meta {
+        margin-top: 0;
+        text-align: right;
+    }
+}
+
+/* 准备页：桌面改为「参数简报 + 右侧发射栏」，给开始按钮固定视觉落点 */
+@media (min-width: 881px) {
+    .prep-panel {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 252px;
+        grid-template-rows: auto auto auto 1fr auto;
+        column-gap: 34px;
+        box-sizing: border-box;
+        min-height: clamp(410px, 46vh, 460px);
+        padding: 24px 28px 18px;
+    }
+    .prep-head { grid-column: 1; grid-row: 1; }
+    .prep-rules { grid-column: 1; grid-row: 2; }
+    .prep-summary { grid-column: 1; grid-row: 3; }
+    .prep-hint { grid-column: 1 / -1; grid-row: 5; }
+    .prep-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+        gap: 9px;
+        max-width: 520px;
+        margin-top: 18px;
+    }
+    .prep-chip {
+        min-height: 62px;
+        padding: 10px 13px;
+        border-radius: 3px;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 5px;
+        font-size: 8px;
+        letter-spacing: .08em;
+    }
+    .prep-chip b {
+        font-size: 19px;
+        line-height: 1;
+        letter-spacing: 0;
+    }
+    .prep-panel .prep-hint {
+        display: block;
+    }
+    .prep-actions {
+        grid-column: 2;
+        grid-row: 1 / 5;
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-end;
+        gap: 16px;
+        margin: 0;
+        padding: 0 0 0 28px;
+        border-top: 0;
+        border-left: 1px solid var(--hairline);
+    }
+    .prep-actions::before {
+        content: "01";
+        margin-bottom: auto;
+        font: 700 92px/1 var(--mono);
+        letter-spacing: -.09em;
+        color: color-mix(in srgb, var(--ma) 13%, transparent);
+        pointer-events: none;
+        user-select: none;
+    }
+    #prep-screen[data-mode="bs"] .prep-actions::before { content: "02"; }
+    #prep-screen[data-mode="st"] .prep-actions::before { content: "03"; }
+    #prep-screen[data-mode="rt"] .prep-actions::before { content: "04"; }
+    .prep-best { align-items: flex-start; }
+    .prep-start {
+        min-width: 0;
+        width: 100%;
+    }
+}
+@media (min-width: 1500px) {
+    #prep-screen .sub {
+        max-width: 1120px;
+    }
+    #prep-screen .prep-panel {
+        max-width: none;
+        grid-template-columns: minmax(0, 1fr) 300px;
+    }
+    #prep-screen .prep-summary {
+        max-width: 640px;
+    }
+}
+
+/* 手机竖屏：把开始按钮沉到面板底部，减少卡片下方整屏空白 */
+@media (max-width: 560px) and (min-height: 700px) {
+    .prep-panel {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        min-height: 400px;
+    }
+    .prep-actions {
+        margin-top: auto;
+    }
+}
+
+/* ========== 0.9.6 首页四象限与关于页资料卡 ========== */
+@media (min-width: 641px) {
+    .home .menu {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 14px 16px;
+        width: 100%;
+        height: clamp(208px, 28vh, 268px);
+        margin-top: clamp(18px, 2.8vh, 26px);
+        flex: 0 0 auto;
+    }
+    .home .menu > .mi,
+    .home .menu > .menu-duo {
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        max-height: none;
+        height: 100%;
+        box-sizing: border-box;
+        align-self: stretch;
+    }
+    .home .menu-duo {
+        display: block;
+        flex: none;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        border-radius: 4px;
+        background:
+            linear-gradient(104deg,
+                rgba(250, 150, 200, .12) 0%,
+                rgba(255, 255, 255, .02) 42%,
+                rgba(0, 255, 255, .10) 100%);
+    }
+    .home .menu-duo .mi {
+        display: grid;
+        width: 100%;
+        height: 100%;
+        padding: 12px 14px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+    .home .menu > .mi { padding: 12px 14px; }
+    .home .menu .mi {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 26px auto auto;
+        column-gap: 8px;
+        row-gap: 3px;
+        align-content: center;
+        align-items: center;
+        width: 100%;
+        min-height: 0;
+        text-align: left;
+    }
+    .home .menu .mi-idx {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        align-self: start;
+        padding-top: 3px;
+    }
+    .home .menu .mi-icon {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: start;
+        width: 27px;
+        height: 27px;
+    }
+    .home .menu .mi-label,
+    .home .menu .mi-title {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        align-self: end;
+        min-width: 0;
+        max-width: 100%;
+    }
+    .home .menu .mi-title {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 3px 8px;
+        width: 100%;
+        height: auto;
+    }
+    .home .menu .mi-title .mi-label { flex: 0 1 auto; }
+    .home .menu .mi-title .mi-tag {
+        flex: 0 0 auto;
+        font-size: 7px;
+        letter-spacing: .04em;
+        padding: 1px 5px 0;
+    }
+    .home .menu .mi-label {
+        overflow: hidden;
+        font-size: 14.5px;
+        letter-spacing: .16em;
+        text-overflow: ellipsis;
+    }
+    .home .menu .mi-hint {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        align-self: start;
+        overflow: hidden;
+        padding-right: 18px;
+        font-size: 8.5px;
+        letter-spacing: .06em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .home .menu .mi-go {
+        position: absolute;
+        right: 14px;
+        bottom: 11px;
+        line-height: 1;
+    }
+    .home .menu-duo .mi-go { display: block; grid-column: auto; grid-row: auto; align-self: auto; }
+    .home .menu .mi:hover,
+    .home .menu .mi:focus-visible {
+        transform: translateY(-2px);
+    }
+    .home .menu-duo .mi:hover,
+    .home .menu-duo .mi:focus-visible { transform: none; }
+    .home .menu-duo .mi > .mi-hint { display: block; }
+    .home .menu-duo .mi-combined::before { content: none; display: none; }
+    .home .menu .mi-en { display: none; }
+}
+
+/* 首页下半区：资料卡已迁往关于页，最近记录通栏并留出呼吸间距 */
+.home-lower {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 200px;
+    max-height: none;
+    margin-top: clamp(18px, 2.4vh, 22px);
+}
+.home-lower .home-recent {
+    display: flex;
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 200px;
+    max-height: none;
+    box-sizing: border-box;
+}
+/* 最近记录：4 条时均分填满；少于 4 条时卡片收高，记录按固定行高从上往下排，不把两行拉成整张卡 */
+.home-recent-list { justify-content: flex-start; }
+.home-recent-row {
+    flex: 1 1 0;
+    align-items: center;
+    align-content: center;
+    padding: 0;
+}
+.home-recent.is-compact {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    height: auto;
+    min-height: clamp(168px, 28vh, 230px);
+}
+.home-recent.is-compact .home-recent-list { flex: 0 0 auto; }
+.home-recent.is-compact .home-recent-row {
+    flex: 0 0 64px;
+    min-height: 64px;
+}
+.home-recent-row:nth-child(4) { display: grid; }
+.home-recent-empty { margin: auto 0; }
+
+/* 关于页：PLAYER CARD 横版落位 */
+.about-profile { margin-bottom: 20px; }
+.about-profile .profile-card {
+    display: grid;
+    grid-template-columns: minmax(220px, .82fr) minmax(0, 1.45fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 26px;
+    width: 100%;
+    height: auto;
+    min-height: 174px;
+    padding: 14px 18px 10px;
+    box-sizing: border-box;
+}
+.about-profile .pc-head { grid-column: 1 / -1; grid-row: 1; }
+.about-profile .pc-id {
+    grid-column: 1;
+    grid-row: 2;
+    grid-template-columns: 66px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 6px 13px;
+    margin-top: 10px;
+}
+.about-profile .pc-avatar {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: 66px;
+    height: 66px;
+    cursor: default;
+}
+.about-profile .pc-idcopy {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+}
+.about-profile .pc-idcopy b { font-size: 20px; }
+.about-profile .pc-idcopy span { font-size: 9px; }
+.about-profile .pc-idcopy em { font-size: 7px; }
+.about-profile .pc-links {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 1px;
+}
+.about-profile .pc-aim {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    margin-top: 10px;
+    padding: 0 0 0 24px;
+    border-top: 0;
+    border-left: 1px solid var(--hairline, var(--line));
+}
+.about-profile .pc-aim-grid { margin-top: 8px; gap: 8px; }
+.about-profile .pc-aim-grid div { padding-right: 10px; }
+.about-profile .pc-aim-grid b { font-size: 18px; }
+.about-profile .pc-aim-grid span { font-size: 7px; }
+.about-profile .pc-best { margin-top: 9px; font-size: 7.5px; }
+.about-profile .pc-best b { font-size: 14px; }
+.about-profile .pc-best em { font-size: 7.5px; }
+.about-profile .pc-activity { margin-top: auto; padding-top: 9px; }
+.about-profile .pc-bars { height: 24px; }
+.about-profile .pc-foot {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: 10px;
+    padding-top: 7px;
+    border-top: 1px solid var(--hairline, var(--line));
+}
+
+/* 头像：不再由控件缩放，固定为完整头部构图 */
+.pc-avatar { cursor: default; }
+.pc-avatar img {
+    object-fit: cover;
+    object-position: 50% 50%;
+    transform: none;
+}
+.pc-avatar:hover img { filter: none; transform: none; }
+
+@media (max-width: 640px) {
+    .home .menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+        height: 208px;
+        margin-top: 16px;
+    }
+    .home .menu > .mi,
+    .home .menu > .menu-duo { min-height: 0; max-height: none; height: 100%; box-sizing: border-box; }
+    .home .menu-duo { display: block; flex: none; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 4px; }
+    .home .menu-duo .mi,
+    .home .menu > .mi { display: grid; height: 100%; min-height: 0; padding: 10px 11px; }
+    .home .menu .mi {
+        position: relative;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 24px auto auto;
+        column-gap: 6px;
+        row-gap: 2px;
+        align-content: center;
+        align-items: center;
+        width: 100%;
+    }
+    .home .menu .mi-idx { grid-column: 1; grid-row: 1; align-self: start; padding-top: 2px; font-size: 8px; }
+    .home .menu .mi-icon { grid-column: 2; grid-row: 1; align-self: start; width: 24px; height: 24px; }
+    .home .menu .mi-label,
+    .home .menu .mi-title { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+    .home .menu .mi-title { flex-direction: row; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 2px 5px; width: 100%; height: auto; }
+    .home .menu .mi-label { overflow: hidden; font-size: 12.5px; letter-spacing: .1em; text-overflow: ellipsis; }
+    .home .menu .mi-title .mi-label { font-size: 12.5px; }
+    .home .menu .mi-title .mi-tag { font-size: 6.5px; padding: 1px 4px 0; }
+    .home .menu .mi-hint {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        align-self: start;
+        overflow: hidden;
+        padding-right: 14px;
+        font-size: 8px;
+        letter-spacing: .03em;
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .home .menu .mi-go { position: absolute; right: 11px; bottom: 9px; font-size: 11px; line-height: 1; }
+    .home .menu-duo .mi-go { display: block; grid-column: auto; grid-row: auto; align-self: auto; }
+    .home .menu-duo .mi > .mi-hint { display: block; }
+    .home .menu-duo .mi-combined::before { content: none; display: none; }
+    .home .menu .mi-en { display: none; }
+    .home-lower { flex: 0 0 auto; min-height: 0; }
+    .home-lower .home-recent { height: auto; min-height: 224px; }
+}
+
+@media (max-width: 880px) {
+    .home-lower .home-recent { display: flex; }
+}
+
+@media (max-width: 760px) {
+    .about-profile .profile-card {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 12px;
+    }
+    .about-profile .pc-id {
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 6px 11px;
+        margin-top: 8px;
+    }
+    .about-profile .pc-avatar { width: 54px; height: 54px; }
+    .about-profile .pc-idcopy b { font-size: 18px; }
+    .about-profile .pc-aim {
+        margin-top: 9px;
+        padding: 9px 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--hairline, var(--line));
+    }
+    .about-profile .pc-aim-grid b { font-size: 16px; }
+    .about-profile .pc-foot { margin-top: 8px; }
+}
+
+/* 短横屏：四象限保持 2×2，收紧卡片内文 */
+@media (max-height: 520px) and (orientation: landscape) and (min-width: 380px) {
+    .home .menu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 6px 8px;
+        height: clamp(126px, 46vh, 180px);
+        margin-top: 10px;
+    }
+    .home .menu > .mi,
+    .home .menu > .menu-duo {
+        width: 100%;
+        min-height: 0;
+        max-height: none;
+        height: 100%;
+        box-sizing: border-box;
+    }
+    .home .menu-duo { grid-column: auto; grid-row: auto; border-radius: 4px; }
+    .home .menu-duo .mi,
+    .home .menu > .mi {
+        grid-template-rows: 18px auto auto;
+        row-gap: 1px;
+        padding: 6px 10px;
+    }
+    .home .menu .mi-idx { padding-top: 0; font-size: 7px; }
+    .home .menu .mi-icon { width: 18px; height: 18px; border-radius: 5px; }
+    .home .menu .mi-label,
+    .home .menu .mi-title .mi-label { font-size: 10.5px; letter-spacing: .08em; }
+    .home .menu .mi-title { gap: 0; }
+    .home .menu .mi-title .mi-tag { display: none; }
+    .home .menu .mi-hint { padding-right: 14px; font-size: 7px; line-height: 1.2; }
+    .home .menu .mi-go { right: 10px; bottom: 7px; font-size: 10px; }
+    .home .menu-duo .mi > .mi-hint { display: none; }
+    .home-lower { display: none; }
 }
 </style>
 </head>
@@ -10995,7 +12203,7 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                                     <span class="mi-idx">03</span>
                                     <span class="mi-icon ic-rt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 2 5 14h5.4L9.5 22l8.5-12h-5.2z"></path></svg></span>
                                     <span class="mi-label">反应测试<em class="mi-en">Reaction Test</em></span>
-                                    <span class="mi-hint" id="menu-rt-hint">10 次 · 均分</span>
+                                    <span class="mi-hint" id="menu-rt-hint">5 次 · 均分</span>
                                     <span class="mi-go">▶</span>
                                 </button>
                                 <button class="mi" data-act="sensitivity" type="button">
@@ -11005,6 +12213,10 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                                     <span class="mi-hint">cm/360 · eDPI · 目标 sens</span>
                                     <span class="mi-go">▶</span>
                                 </button>
+                            </nav>
+
+                            <div class="home-lower">
+
                                 <div class="home-recent" id="home-recent">
                                     <div class="home-recent-head">
                                         <span>最近记录</span>
@@ -11012,7 +12224,7 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                                     </div>
                                     <div class="home-recent-list" id="home-recent-list"></div>
                                 </div>
-                            </nav>
+                            </div>
 
                             <div class="home-keys" aria-label="按键">
                                 <span><kbd>R</kbd> / <kbd>空格</kbd> 开始 · 重开</span>
@@ -11135,11 +12347,11 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                     <div class="sub">
                         <div class="sub-head">
                             <button class="back" data-back type="button">← 菜单</button>
-                            <h2>设置<span class="sub-note">对局 · 外观 · 音效</span></h2>
+                            <h2>设置<span class="sub-note">轨迹 · 外观 · 音效</span></h2>
                             <div class="sub-meta" id="mode-meta">—</div>
                         </div>
                         <div class="set-tabs" id="set-tabs" aria-label="设置分类">
-                            <button class="set-tab is-on" data-tab="assist" type="button">对局</button>
+                            <button class="set-tab is-on" data-tab="assist" type="button">轨迹</button>
                             <button class="set-tab" data-tab="look" type="button">外观</button>
                             <button class="set-tab" data-tab="sfx" type="button">音效</button>
                         </div>
@@ -11265,8 +12477,8 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                         <div class="panel set-pane" data-pane="assist">
                             <div class="assist-head">
                                 <div>
-                                    <h3>对局体验 <em>SESSION</em></h3>
-                                    <p>只改变你看到的东西 · 不改判定，不影响成绩</p>
+                                    <h3>鼠标轨迹 <em>MOTION</em></h3>
+                                    <p>记录光标路径 · 结算叠层回放 · 不改判定和成绩</p>
                                 </div>
                                 <span class="pill">即时保存</span>
                             </div>
@@ -11282,10 +12494,10 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                                     <div class="trail-sample" aria-hidden="true">
                                         <svg viewBox="0 0 180 44" preserveAspectRatio="none"><path d="M6 34C24 6 34 40 52 22s22-16 34 4 22 12 34-4 26-18 42 8 16 6 22 4" /></svg>
                                     </div>
-                                    <p>开启后，结算面板会画出这一局鼠标在场地里走过的完整路线，方便回看拉枪、停顿和绕路。局内不显示，不挡视线，也不会改变成绩。</p>
+                                    <p>记录光标在场地里的完整路径，结算时叠在场地上回放，用来检查拉枪、停顿和绕路。只是回放层，不参与判定，也不写入成绩。</p>
                                 </div>
                             </div>
-                            <p class="assist-note">鼠标轨迹立即保存，下一局生效。场地内固定纯黑；场外沿用主界面动态网格，不再提供背景开关。</p>
+                            <p class="assist-note">轨迹只写入本局回放缓冲，不进入成绩字段；下一局生效。场地内固定纯黑；场外沿用主界面动态网格，不再提供背景开关。</p>
                         </div>
 
                         <div class="panel set-pane" data-pane="look">
@@ -11315,7 +12527,10 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                                         <h3>音量与手感 <em>AUDIO</em></h3>
                                         <p>全局生效 · 内置、导入和接球音都吃这套</p>
                                     </div>
-                                    <button class="btn ghost audio-test" id="audio-test" type="button">试听</button>
+                                    <div class="audio-head-actions">
+                                        <button class="btn ghost audio-test" id="audio-test" type="button">试听</button>
+                                        <button class="btn ghost audio-test" id="audio-reset" type="button" title="音量 70% · 速率 1.00× · 音调 0">恢复默认</button>
+                                    </div>
                                 </div>
                                 <div class="audio-grid">
                                     <label>
@@ -11473,7 +12688,10 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                                     <button class="stats-tab is-on" type="button" data-stats-view="recent" role="tab" aria-selected="true">最近流</button>
                                     <button class="stats-tab" type="button" data-stats-view="mode" role="tab" aria-selected="false">模式详情</button>
                                 </div>
-                                <span class="stats-feed-count" id="stats-feed-count">0 局</span>
+                                <div class="stats-tab-end">
+                                    <span class="stats-feed-count" id="stats-feed-count">0 局</span>
+                                    <button class="mini danger stats-reset-all" id="btn-reset-all" type="button" title="清空四套玩法的全部成绩记录">重置所有数据</button>
+                                </div>
                             </div>
 
                             <div class="stats-recent-view" id="stats-recent-view">
@@ -11572,6 +12790,59 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                             <div class="sub-meta" id="about-ver">—</div>
                         </div>
                         <div class="panel">
+                            <div class="about-profile">
+                                    <section class="profile-card profile-card--about" id="profile-card" aria-label="玩家资料与 KovaaK 快照">
+                                        <div class="pc-head">
+                                            <span class="pc-kicker">PLAYER CARD</span>
+                                            <span class="pc-live"><i></i>LOCAL</span>
+                                        </div>
+                                        <div class="pc-id">
+                                                                                    <span class="pc-avatar" aria-hidden="true">
+                                                <img id="pc-avatar-img" alt="KIRYU 头像" src="data:image/jpeg;base64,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">
+                                            </span>
+                                            <div class="pc-idcopy">
+                                                <b>KIRYU</b>
+                                                <span>@kiryuzFPS</span>
+                                                <em>FPS · AIM TRAINER</em>
+                                            </div>
+                                            <div class="pc-links" aria-label="外部链接">
+                                                <a class="pc-link" href="https://space.bilibili.com/337233316" target="_blank" rel="noopener noreferrer" title="Bilibili · 337233316" aria-label="打开 Bilibili">
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v11H5z"></path><path d="M8 3l2.2 3M16 3l-2.2 3"></path><path d="M9 10v3M15 10v3"></path></svg>
+                                                </a>
+                                                <a class="pc-link" href="https://github.com/Kiryugit" target="_blank" rel="noopener noreferrer" title="GitHub · Kiryugit" aria-label="打开 GitHub">
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="8" r="2"></circle><path d="M6 8v8M8 6h6a4 4 0 0 1 4 4v2"></path></svg>
+                                                </a>
+                                                <button class="pc-link pc-import" id="aim-import" type="button" title="导入 FPSAimTrainer 的 stats 文件夹" aria-label="更新 KovaaK 数据">
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6l2-2h8v13H4z"></path><path d="M12 10v6M9 13l3 3 3-3"></path></svg>
+                                                </button>
+                                                <input id="aim-dir" type="file" accept=".csv,text/csv" webkitdirectory directory multiple hidden>
+                                            </div>
+                                        </div>
+                                        <div class="pc-aim">
+                                            <div class="pc-aim-head">
+                                                <span>KOVAAK / FPSAimTrainer</span>
+                                                <i id="aim-date">2021—2026</i>
+                                            </div>
+                                            <div class="pc-aim-grid">
+                                                <div><b id="aim-runs">11,487</b><span>RUNS</span></div>
+                                                <div><b id="aim-acc">59.8%</b><span>ACC</span></div>
+                                                <div><b id="aim-days">1,068</b><span>ACTIVE</span></div>
+                                                <div><b id="aim-recent">85</b><span>30D</span></div>
+                                            </div>
+                                            <div class="pc-best">
+                                                <span>BEST</span><b id="aim-best">160,453</b><em id="aim-best-scen">Sixshot Ultimate</em>
+                                            </div>
+                                            <div class="pc-activity">
+                                                <div class="pc-activity-head"><span>14D ACTIVITY</span><em>RUNS / DAY</em></div>
+                                                <div class="pc-bars" id="aim-bars" aria-hidden="true"></div>
+                                            </div>
+                                        </div>
+                                        <div class="pc-foot">
+                                            <span class="pc-source" id="aim-source">LOCAL SNAPSHOT · 11/28</span>
+                                            <button class="pc-update" id="aim-update" type="button">更新数据</button>
+                                        </div>
+                                    </section>
+                            </div>
                             <div class="doc">
                                 <section class="full">
                                     <h3>这是什么</h3>
@@ -11642,7 +12913,7 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
             <div class="pause-list">
                 <button class="btn primary" id="pause-resume" type="button"><span class="pause-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5l10 6.5-10 6.5z"></path></svg></span>继续 <span class="k">ESC</span></button>
                 <button class="btn" id="pause-restart" type="button"><span class="pause-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 8a7.5 7.5 0 1 0 1 5"></path><path d="M19 3v5h-5"></path></svg></span>重开 <span class="k">R</span></button>
-                <button class="btn" id="pause-settings" type="button"><span class="pause-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2.2"></circle><circle cx="8" cy="17" r="2.2"></circle></svg></span>设置 <span class="pause-sub">对局 · 外观 · 音效</span></button>
+                <button class="btn" id="pause-settings" type="button"><span class="pause-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2.2"></circle><circle cx="8" cy="17" r="2.2"></circle></svg></span>设置 <span class="pause-sub">轨迹 · 外观 · 音效</span></button>
                 <button class="btn ghost" id="pause-quit" type="button"><span class="pause-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 5h5v14h-5"></path><path d="M10 8l-4 4 4 4"></path><path d="M6 12h9"></path></svg></span>退出到菜单</button>
             </div>
         </div>
@@ -11685,6 +12956,37 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                 <button class="btn" id="res-mode" type="button">模式设置</button>
                 <button class="btn" id="res-home" type="button">主菜单</button>
             </div>
+        </div>
+    </div>
+
+    <div class="ov" id="ov-reset">
+        <div class="ov-card reset-card" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+            <div class="reset-head">
+                <span class="reset-warn" aria-hidden="true">!</span>
+                <div class="reset-head-copy">
+                    <span class="reset-kicker">DESTRUCTIVE ACTION · LOCAL</span>
+                    <h3 id="reset-title">重置所有数据</h3>
+                    <p>四套玩法的历史记录与成绩会全部归零，不能撤销。</p>
+                </div>
+                <button class="reset-x" id="reset-close" type="button" aria-label="关闭重置窗口">×</button>
+            </div>
+            <div class="reset-list">
+                <div><b>antiBallsheet</b><span>全部分类 · 局数 / PB / 平均反应</span><i>01</i></div>
+                <div><b>BALLSHEET BIGBALLS</b><span>生存局 · 血量 / 球数 / 用时</span><i>02</i></div>
+                <div><b>舒尔特</b><span>全部尺寸与规则 · 错误 / 用时</span><i>03</i></div>
+                <div><b>反应测试</b><span>全部局 · 均分 / 最快 / 抢跑</span><i>04</i></div>
+            </div>
+            <div class="reset-sum"><span>即将清空</span><b id="reset-total">0 局</b><em>最近流与模式详情会同时变空</em></div>
+            <p class="reset-keep">不会清除：菜单设置、配色与球色、音量与手感、玩家资料、头像、KovaaK 外部快照。</p>
+            <label class="reset-phrase" for="reset-input">
+                <span id="reset-phrase-label">输入“重置数据”确认</span>
+                <input id="reset-input" type="text" placeholder="重置数据" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="reset-actions">
+                <button class="btn ghost" id="reset-cancel" type="button">取消</button>
+                <button class="btn reset-confirm" id="reset-confirm" type="button" disabled>确认重置</button>
+            </div>
+            <p class="reset-status" id="reset-status" role="status"></p>
         </div>
     </div>
 
@@ -11735,6 +13037,38 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
         '反应测试': 'Reaction Test',
         '数据': 'Stats',
         '设置': 'Settings',
+        '轨迹': 'Motion',
+        '轨迹 · 即时保存': 'Motion · saved instantly',
+        '模式参数 · 下一局生效': 'Mode params · applies next run',
+        '轨迹与回放': 'Motion & Replay',
+        '鼠标轨迹': 'Pointer motion',
+        '轨迹 · 外观 · 音效': 'Motion · Look · Sound',
+        '即时保存': 'Saved instantly',
+        '结算显示': 'Results overlay',
+        '记录光标路径 · 结算叠层回放 · 不改判定和成绩': 'Cursor path capture · replay overlay · no judging or score impact',
+        '记录光标在场地里的完整路径，结算时叠在场地上回放，用来检查拉枪、停顿和绕路。只是回放层，不参与判定，也不写入成绩。': 'Logs the full cursor path across the field and replays it over the field on the results screen, so you can review flicks, pauses and detours. It is a replay layer only: it never judges input or writes to scores.',
+        '轨迹只写入本局回放缓冲，不进入成绩字段；下一局生效。场地内固定纯黑；场外沿用主界面动态网格，不再提供背景开关。': 'Motion is written to this run’s replay buffer only, never to score fields, and applies next run. The field stays pure black; the surrounding shell keeps the live menu grid.',
+        '重置所有数据': 'Reset all data',
+        '清空四套玩法的全部成绩记录': 'Clear all score records for the four modes',
+        '关闭重置窗口': 'Close reset dialog',
+        '四套玩法的历史成绩会全部归零，不能撤销。': 'All historical scores for the four modes will be wiped. This cannot be undone.',
+        '全部分类 · 局数 / PB / 平均反应': 'All categories · runs / PB / mean reaction',
+        '生存局 · 血量 / 球数 / 用时': 'Survival runs · HP / balls / time',
+        '全部尺寸与规则 · 错误 / 用时': 'All grids and rules · errors / time',
+        '全部局 · 均分 / 最快 / 抢跑': 'All runs · mean / best / early clicks',
+        '即将清空': 'ABOUT TO CLEAR',
+        '最近流与模式详情会同时变空': 'Recent feed and mode detail both go empty',
+        '不会清除：菜单设置、配色与球色、音量与手感、玩家资料、头像、KovaaK 外部快照。': 'Kept intact: menu settings, palette and ball colours, audio and feel, player card, avatar and the KovaaK snapshot.',
+        '输入“重置数据”确认': 'Type “RESET DATA” to confirm',
+        '四套玩法的历史成绩会全部归零，不能撤销。': 'All runs and scores for the four modes will be wiped. This cannot be undone.',
+        '四套玩法的历史记录与成绩会全部归零，不能撤销。': 'All runs and scores for the four modes will be wiped. This cannot be undone.',
+        '确认重置': 'Confirm reset',
+        '取消': 'Cancel',
+        '更新数据': 'Update data',
+        '点击更换头像': 'Change avatar',
+        '导入 FPSAimTrainer 的 stats 文件夹': 'Import the FPSAimTrainer stats folder',
+        '更新 KovaaK 数据': 'Update KovaaK data',
+        '玩家资料与 KovaaK 快照': 'Player card and KovaaK snapshot',
         '模式设置': 'Mode Settings',
         '准备': 'Setup',
         '本模式最好': 'Mode best',
@@ -11809,6 +13143,10 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
         '← 菜单': '← Menu',
         '规则': 'Rules',
         '外观': 'Look',
+        '界面质感': 'Interface polish',
+        '弹窗和抽屉背后的模糊程度，0 = 完全清晰': 'Blur behind dialogs and drawers. 0 = fully sharp',
+        '背景模糊': 'Backdrop blur',
+        '左下角对局数据卡不会被遮罩模糊；这里只影响遮罩背后的菜单和场地。': 'The in-game stat card stays sharp; this only blurs the menu and field behind overlays.',
         '生存': 'Survival',
         '第二套规则 · 同一块 600 像素场地 · 独立记录': 'Second ruleset · same 600 px field · separate records',
         '血量 + 秒得分': 'HP + score/sec',
@@ -11826,6 +13164,13 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
         '完': 'done',
 
         /* sound */
+        '音量与手感': 'Volume & feel',
+        '试听': 'Preview',
+        '全局生效 · 内置、导入和接球音都吃这套': 'Applies globally · built-in, imported and catch sounds',
+        '音量': 'Volume',
+        '速率': 'Rate',
+        '音调': 'Pitch',
+        '速率改变播放快慢；音调按半音升降。导入的采样同时受两者影响，合成音会更干净。': 'Rate changes playback speed; pitch shifts in semitones. Imported clips respond to both; synth sounds stay cleaner.',
         '接球': 'Catch',
         '悬停': 'Hover',
         '点击': 'Click',
@@ -11932,6 +13277,30 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
         '落后 B=-50': 'Behind B=-50',
         '原作者公式：B = 每秒得分 − 压力，球色 = rgb(200−B, 150+3B, 0)，每帧按 0–255 截断。每秒得分只取最近 5 秒、固定除以 5，且不计最新一颗——所以不是吃球闪绿，颜色会慢半拍并逐帧浮动；只影响 BALLSHEET。': 'Source formula: B = score per second − pressure; ball = rgb(200−B, 150+3B, 0), clamped per channel to 0–255 every frame. Score per second uses the last 5 s only, always divides by 5, and excludes the newest catch — so there is no green flash on a catch; the colour lags by one catch and floats every frame. BALLSHEET only.',
         '球固定色': 'Fixed ball colour',
+        '恢复原版': 'Restore original',
+        '三种模式 · 实时生效': 'Three modes · live',
+        '① 动态球色': '① Dynamic colour',
+        '② 单色': '② Solid',
+        '③ 固定球 + 边框': '③ Fixed ball + ring',
+        '按分数自动混合': 'Blends by score',
+        '落后 → 平衡 → 领先': 'Behind → balance → ahead',
+        '落后': 'Behind',
+        '平衡': 'Balance',
+        '领先': 'Ahead',
+        '三个色点分别是低分、0 分、高分时的球色，点色块即可自选，中间自动过渡。默认三色就是原版公式。': 'The three swatches set the ball colour when behind, level and ahead. Click a swatch to pick any colour; everything between blends automatically. Defaults match the original formula.',
+        '满血边框': 'Full HP ring',
+        '濒死边框': 'Low HP ring',
+        '整颗球保持同一颜色，不再按平衡公式变化；只影响 BALLSHEET。': 'The whole ball stays one colour instead of following the balance formula; BALLSHEET only.',
+        '球色随「每秒得分 − 压力」变化：低分偏落后色，0 分用平衡色，高分偏领先色。只影响 BALLSHEET。': 'Ball colour follows score per second − pressure: behind leans to the behind colour, level uses the balance colour, ahead leans to the ahead colour. BALLSHEET only.',
+        '① 动态公式（原版）': '① Original formula',
+        '② 单色 · 自选球色': '② Solid · pick a colour',
+        '③ 固定球 + 血量边框': '③ Fixed ball + HP ring',
+        '直接选球色': 'Pick ball colour',
+        '点击色盘会切到单色': 'Switching it selects solid',
+        '纯色 · 无边框': 'Solid · no ring',
+        '满血边框（绿）': 'Full HP ring (green)',
+        '濒死边框（红）': 'Low HP ring (red)',
+        '整颗球保持同一颜色，不再按平衡公式变化；选色即覆盖原版公式，只影响 BALLSHEET。': 'The whole ball keeps one colour instead of following the balance formula. Picking a colour overrides the original formula for BALLSHEET only.',
         '反应测试最好': 'Best reaction test',
         '其它最好': 'Other bests',
         '最近 12 局 · 用时': 'Last 12 runs · time',
@@ -12114,7 +13483,7 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
         '#st-rules .bs-foot': 'The grid is always <b>425 px</b>; all rules share the same field. Start with <b>Light</b>: tap in order, a wrong tap only adds an <b>error</b> with no time penalty. The clock starts on the first correct tap and stops after the last cell.',
         '#rt-rules .bs-foot': 'Each click starts a random wait you set above (1–8 s by default); click when it turns green. An early click stays on a retry prompt. After N valid trials the mean is recorded in its own bucket.',
         '[data-pane="look"] > .bs-col-note': 'Colours are stored by the browser. The menu uses the same palette — background, accent and target colour stay in sync with the field.',
-        '#bs-col-box .bs-col-note': 'Source formula: B = score per second − pressure; ball = rgb(200−B, 150+3B, 0), clamped per channel to 0–255 every frame. Score per second uses the last 5 s only, always divides by 5, and excludes the newest catch — so there is no green flash on a catch; the colour lags by one catch and floats every frame. BALLSHEET only.',
+        '#bs-col-box .bs-col-note': 'Ball colour follows score per second − pressure: behind leans to the behind colour, level uses the balance colour, ahead leans to the ahead colour. BALLSHEET only.',
         '#bs-feel-box .bs-col-note': 'X = HP lost 0→100%, Y = colour shift. The preview ball drains and heals on a loop using the current curve; the bar above it mirrors HP.',
         '.home-keys': '<span><kbd>R</kbd> / <kbd>space</kbd> start · restart</span><span><kbd>ESC</kbd> pause · back</span><span><kbd>F11</kbd> fullscreen</span>',
         '.sfx-tip': 'Select a slot above, then click any sound below to replace it and hear it immediately. The hover sound plays when the pointer crosses buttons and menu items.',
@@ -13178,8 +14547,9 @@ const game = new AntiBallsheetGame(
          field — the ball stays one colour and the 600 px field
                border carries hp instead: green when healthy,
                red when nearly dead
-       The hp ball has no custom base / gain / lose colours any more:
-       the three swatches in 外观 are the source's own formula output.
+       The hp ball uses three editable anchors: base at 0,
+       gain at +35, lose at -50. Their defaults are the source's
+       formula output, so leaving them untouched stays exact.
        ------------------------------------------------------- */
     var LS_COLORS = 'bsBallColors';
     var LS_COLOR_MIGRATED = 'bsBallColorsMigrated';
@@ -13206,7 +14576,7 @@ const game = new AntiBallsheetGame(
             for (k in COLOR_DEFAULT) {
                 if (!COLOR_DEFAULT.hasOwnProperty(k)) { continue; }
                 if (k === 'mode') {
-                    if (parsed.mode === 'field' || parsed.mode === 'hp') { out.mode = parsed.mode; }
+                    if (parsed.mode === 'field' || parsed.mode === 'hp' || parsed.mode === 'solid') { out.mode = parsed.mode; }
                 } else if (typeof parsed[k] === 'string' && hexToRgbArr(parsed[k], null)) {
                     out[k] = parsed[k];
                 }
@@ -13232,7 +14602,7 @@ const game = new AntiBallsheetGame(
         for (k in patch) {
             if (!patch.hasOwnProperty(k)) { continue; }
             if (k === 'mode') {
-                if (patch.mode === 'field' || patch.mode === 'hp') { s.mode = patch.mode; }
+                if (patch.mode === 'field' || patch.mode === 'hp' || patch.mode === 'solid') { s.mode = patch.mode; }
             } else if (typeof patch[k] === 'string' && hexToRgbArr(patch[k], null)) {
                 s[k] = patch[k];
             }
@@ -13355,7 +14725,26 @@ const game = new AntiBallsheetGame(
             0
         ];
     }
+    function isSourcePalette(C) {
+        return C.base[0] === 200 && C.base[1] === 150 && C.base[2] === 0 &&
+            C.gain[0] === 165 && C.gain[1] === 255 && C.gain[2] === 0 &&
+            C.lose[0] === 250 && C.lose[1] === 0 && C.lose[2] === 0;
+    }
+    function dynamicRgb(C, balance) {
+        if (isSourcePalette(C)) { return originalRgb(balance); }
+        if (balance <= 0) {
+            return mixRgb(C.lose, C.base, clamp((balance + 50) / 50, 0, 1));
+        }
+        return mixRgb(C.base, C.gain, clamp(balance / 35, 0, 1));
+    }
     function mixFor(C, balance, drain) {
+        if (C.mode === 'solid') {
+            return {
+                ball: rgbCss(C.fixed),
+                edge: '',
+                glow: 0
+            };
+        }
         if (C.mode === 'field') {
             return {
                 ball: rgbCss(C.fixed),
@@ -13363,7 +14752,7 @@ const game = new AntiBallsheetGame(
                 glow: 0
             };
         }
-        return { ball: rgbCss(originalRgb(balance)), edge: 'rgb(250,0,0)', glow: 0 };
+        return { ball: rgbCss(dynamicRgb(C, balance)), edge: 'rgb(250,0,0)', glow: 0 };
     }
 
     /* ---------- hue interpolation ---------- */
@@ -13422,7 +14811,7 @@ const game = new AntiBallsheetGame(
     }
     function colorState(cfg) {
         return {
-            mode: cfg.mode === 'field' ? 'field' : 'hp',
+            mode: (cfg.mode === 'field' || cfg.mode === 'solid') ? cfg.mode : 'hp',
             base: hexToRgbArr(cfg.base, [200, 150, 0]),
             gain: hexToRgbArr(cfg.gain, [60, 220, 120]),
             lose: hexToRgbArr(cfg.lose, [224, 59, 59]),
@@ -15560,6 +16949,7 @@ const game = new AntiBallsheetGame(
     var ovPause = $('#ov-pause');
     var ovResults = $('#ov-results');
     var ovModeSettings = $('#ov-mode-settings');
+    var ovReset = $('#ov-reset');
     var omsBody = $('#oms-body');
     var prepRules = $('#prep-rules');
     var prepSummary = $('#prep-summary');
@@ -15828,7 +17218,7 @@ const game = new AntiBallsheetGame(
         }
         if (st.setTab === 'assist') {
             var meta = $('#mode-meta');
-            if (meta) { meta.textContent = '对局设置 · 下一局生效'; }
+            if (meta) { meta.textContent = '模式参数 · 下一局生效'; }
         }
     }
 
@@ -16305,6 +17695,8 @@ const game = new AntiBallsheetGame(
     function paintRecent() {
         var host = $('#home-recent-list');
         if (!host) { return; }
+        var card = $('#home-recent');
+        if (card) { card.classList.remove('is-compact'); }
         var recent = recentAll();
         host.innerHTML = '';
         if (!recent.length) {
@@ -16315,6 +17707,7 @@ const game = new AntiBallsheetGame(
             host.appendChild(empty);
             return;
         }
+        if (card && recent.length < 4) { card.classList.add('is-compact'); }
         recent.forEach(function (entry, i) {
             var row = doc.createElement('div');
             row.className = 'home-recent-row';
@@ -16441,6 +17834,295 @@ const game = new AntiBallsheetGame(
     /* ============================================================
        home
        ============================================================ */
+    /* ============================================================
+       player card: local avatar + KovaaK/FPSAimTrainer snapshot
+       ============================================================ */
+    var AIM_KEY = 'absAimSnapshot';
+    var AIM_DEFAULT = {
+        runs: 11487, accuracy: 59.8, activeDays: 1068, recentRuns: 85, recentDays: 11,
+        bestScore: 160452.5, bestScenario: 'Sixshot Ultimate',
+        first: '2021-04-11', last: '2026-11-24', updated: '2026-11-28',
+        daily: [6, 0, 0, 0, 0, 2, 0, 0, 0, 5, 0, 0, 0, 0]
+    };
+
+    function fmtInt(n) {
+        n = Number(n);
+        if (!isFinite(n)) { return '—'; }
+        return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function readAimSnapshot() {
+        var out = {};
+        for (var k in AIM_DEFAULT) { if (AIM_DEFAULT.hasOwnProperty(k)) { out[k] = AIM_DEFAULT[k]; } }
+        try {
+            var raw = localStorage.getItem(AIM_KEY);
+            var parsed = raw ? JSON.parse(raw) : null;
+            if (parsed && typeof parsed === 'object') {
+                ['runs', 'accuracy', 'activeDays', 'recentRuns', 'recentDays', 'bestScore'].forEach(function (key) {
+                    if (typeof parsed[key] === 'number' && isFinite(parsed[key])) { out[key] = parsed[key]; }
+                });
+                ['bestScenario', 'first', 'last', 'updated'].forEach(function (key) {
+                    if (typeof parsed[key] === 'string' && parsed[key]) { out[key] = parsed[key]; }
+                });
+                if (Array.isArray(parsed.daily) && parsed.daily.length === 14) {
+                    out.daily = parsed.daily.map(function (v) { return Number(v) || 0; });
+                }
+            }
+        } catch (e) { }
+        return out;
+    }
+
+    function saveAimSnapshot(snap) {
+        try { localStorage.setItem(AIM_KEY, JSON.stringify(snap)); } catch (e) { }
+        paintProfileCard();
+    }
+
+    function paintProfileCard() {
+        var s = readAimSnapshot();
+        var runs = $('#aim-runs'), acc = $('#aim-acc'), days = $('#aim-days'), recent = $('#aim-recent');
+        if (runs) { runs.textContent = fmtInt(s.runs); }
+        if (acc) { acc.textContent = (Number(s.accuracy) || 0).toFixed(1) + '%'; }
+        if (days) { days.textContent = fmtInt(s.activeDays); }
+        if (recent) { recent.textContent = fmtInt(s.recentRuns); }
+        var best = $('#aim-best'), bestScen = $('#aim-best-scen');
+        if (best) { best.textContent = fmtInt(s.bestScore); }
+        if (bestScen) { bestScen.textContent = s.bestScenario || '—'; }
+        var bars = $('#aim-bars');
+        if (bars) {
+            var daily = s.daily && s.daily.length ? s.daily : AIM_DEFAULT.daily;
+            var peak = Math.max.apply(null, daily.concat([1]));
+            bars.innerHTML = daily.map(function (v) {
+                var h = v ? Math.max(3, Math.round((v / peak) * 19)) : 1;
+                return '<i style="height:' + h + 'px;opacity:' + (v ? 0.30 + 0.70 * (v / peak) : 0.14) + '"></i>';
+            }).join('');
+        }
+        var date = $('#aim-date');
+        if (date) { date.textContent = (s.first || '').slice(0, 4) + '—' + (s.last || '').slice(0, 4); }
+        var source = $('#aim-source');
+        if (source) {
+            source.textContent = 'LOCAL SNAPSHOT · ' + String(s.updated || '').slice(5).replace('-', '/');
+        }
+    }
+
+    function parseKovaaKText(text) {
+        var scenario = '', score = 0, shots = 0, hits = 0;
+        var afterWeapon = false;
+        var lines = String(text || '').split(/\r?\n/);
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i].trim();
+            if (!line) { continue; }
+            if (/^Scenario:/i.test(line)) {
+                var scen = line.slice(line.indexOf(':') + 1).trim();
+                if (scen.charAt(0) === ',') { scen = scen.slice(1).trim(); }
+                scenario = scen;
+                continue;
+            }
+            if (/^Score:/i.test(line)) {
+                var scoreRaw = line.slice(line.indexOf(':') + 1).trim();
+                if (scoreRaw.charAt(0) === ',') { scoreRaw = scoreRaw.slice(1).trim(); }
+                var sv = parseFloat(scoreRaw);
+                if (isFinite(sv)) { score = sv; }
+                continue;
+            }
+            if (/^Weapon,Shots,Hits/i.test(line)) { afterWeapon = true; continue; }
+            if (afterWeapon) {
+                var parts = line.split(',');
+                if (parts.length >= 3) {
+                    shots = parseInt(parts[1], 10) || 0;
+                    hits = parseInt(parts[2], 10) || 0;
+                }
+                afterWeapon = false;
+            }
+        }
+        return { scenario: scenario, score: score, shots: shots, hits: hits };
+    }
+
+    function dayKey(d) {
+        var y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+        return y + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+    }
+
+    async function importAimFolder(files) {
+        var all = Array.prototype.slice.call(files || []).filter(function (f) { return /\.csv$/i.test(f.name); });
+        var label = $('#aim-source');
+        if (!all.length) {
+            if (label) { label.textContent = 'NO CSV FOUND'; }
+            return;
+        }
+        var runs = 0, hits = 0, shots = 0, bestScore = 0, bestScenario = '';
+        var days = new Set(), days30 = new Set();
+        var daily = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        var first = 0, last = 0, recentRuns = 0;
+        var now = Date.now();
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        for (var i = 0; i < all.length; i += 48) {
+            var chunk = all.slice(i, i + 48);
+            var texts = await Promise.all(chunk.map(function (f) {
+                return f.text().catch(function () { return ''; });
+            }));
+            for (var j = 0; j < chunk.length; j++) {
+                try {
+                    var parsed = parseKovaaKText(texts[j]);
+                    runs++;
+                    hits += parsed.hits;
+                    shots += parsed.shots;
+                    if (parsed.score > bestScore) {
+                        bestScore = parsed.score;
+                        bestScenario = parsed.scenario;
+                    }
+                    var t = Number(chunk[j].lastModified) || now;
+                    var d = new Date(t);
+                    if (!isNaN(d.getTime())) {
+                        days.add(dayKey(d));
+                        if (now - t >= 0 && now - t <= 30 * 86400000) {
+                            recentRuns++;
+                            days30.add(dayKey(d));
+                        }
+                        var day0 = new Date(d); day0.setHours(0, 0, 0, 0);
+                        var age = Math.round((today - day0) / 86400000);
+                        if (age >= 0 && age < 14) { daily[13 - age]++; }
+                        if (!first || t < first) { first = t; }
+                        if (!last || t > last) { last = t; }
+                    }
+                } catch (e) { }
+            }
+            if (label) {
+                label.textContent = 'READING ' + fmtInt(Math.min(i + 48, all.length)) + ' / ' + fmtInt(all.length);
+                await new Promise(function (r) { setTimeout(r, 0); });
+            }
+        }
+        var snap = {
+            runs: runs,
+            accuracy: shots ? (hits / shots) * 100 : 0,
+            activeDays: days.size,
+            recentRuns: recentRuns,
+            recentDays: days30.size,
+            bestScore: bestScore,
+            bestScenario: bestScenario || '—',
+            first: first ? dayKey(new Date(first)) : '',
+            last: last ? dayKey(new Date(last)) : '',
+            updated: dayKey(new Date()),
+            daily: daily
+        };
+        saveAimSnapshot(snap);
+        if (label) {
+            label.textContent = 'IMPORTED · ' + fmtInt(runs) + ' RUNS';
+            setTimeout(paintProfileCard, 2200);
+        }
+    }
+
+
+    function countGameRuns() {
+        var n = 0;
+        try {
+            Object.keys(localStorage).forEach(function (k) {
+                if (k.indexOf('GameStats_') !== 0) { return; }
+                var arr = JSON.parse(localStorage.getItem(k) || '[]');
+                if (Array.isArray(arr)) { n += arr.length; }
+            });
+            ['BallSheetRuns', 'schulteRuns', 'reactionRuns'].forEach(function (k) {
+                var arr = JSON.parse(localStorage.getItem(k) || '[]');
+                if (Array.isArray(arr)) { n += arr.length; }
+            });
+        } catch (e) { }
+        return n;
+    }
+
+    function resetPhrase() { return T('重置数据', 'RESET DATA'); }
+
+    function setResetReady() {
+        var input = $('#reset-input'), confirm = $('#reset-confirm');
+        if (!input || !confirm) { return; }
+        var ok = input.value.trim() === resetPhrase();
+        confirm.disabled = !ok;
+        input.classList.toggle('is-ok', ok);
+    }
+
+    function openResetDialog() {
+        if (!ovReset) { return; }
+        var input = $('#reset-input'), confirm = $('#reset-confirm'), status = $('#reset-status');
+        var phraseLabel = $('#reset-phrase-label');
+        var total = countGameRuns();
+        if (input) {
+            input.value = '';
+            input.placeholder = resetPhrase();
+        }
+        if (confirm) { confirm.disabled = true; }
+        if (status) { status.textContent = ''; }
+        if (phraseLabel) { phraseLabel.textContent = T('输入“重置数据”确认', 'Type “RESET DATA” to confirm'); }
+        var totalEl = $('#reset-total');
+        if (totalEl) { totalEl.textContent = T(total + ' 局', total + ' runs'); }
+        ovReset.classList.add('is-open');
+        setTimeout(function () { if (input) { input.focus(); } }, 40);
+    }
+
+    function closeResetDialog() {
+        if (ovReset) { ovReset.classList.remove('is-open'); }
+    }
+
+    function performReset() {
+        var input = $('#reset-input');
+        if (!input || input.value.trim() !== resetPhrase()) { return; }
+        var removed = 0;
+        try {
+            var keys = Object.keys(localStorage);
+            keys.forEach(function (k) {
+                if (k.indexOf('GameStats_') === 0 || k === 'BallSheetRuns' || k === 'schulteRuns' || k === 'reactionRuns') {
+                    localStorage.removeItem(k);
+                    removed++;
+                }
+            });
+        } catch (e) { }
+        closeResetDialog();
+        try {
+            fillCats(true);
+            var cat = $('#stats-cat').value;
+            if (cat) { renderStats(cat); }
+            renderStatsFeed(true);
+        } catch (e2) { }
+        refreshHome();
+    }
+
+    function bindProfileControls() {
+        var aimBtn = $('#aim-import'), aimBtn2 = $('#aim-update'), aimDir = $('#aim-dir');
+        if (aimDir) {
+            var openAim = function () { aimDir.click(); };
+            if (aimBtn) { bindTap(aimBtn, openAim); }
+            if (aimBtn2) { bindTap(aimBtn2, openAim); }
+            aimDir.addEventListener('change', function () {
+                var files = this.files;
+                if (files && files.length) {
+                    if (aimBtn) { aimBtn.classList.add('is-busy'); }
+                    importAimFolder(files).finally(function () {
+                        if (aimBtn) { aimBtn.classList.remove('is-busy'); }
+                    });
+                }
+                this.value = '';
+            });
+        }
+        var resetBtn = $('#btn-reset-all');
+        if (resetBtn) { bindTap(resetBtn, openResetDialog); }
+        var resetClose = $('#reset-close'), resetCancel = $('#reset-cancel'), resetConfirm = $('#reset-confirm'), resetInput = $('#reset-input');
+        if (resetClose) { bindTap(resetClose, closeResetDialog); }
+        if (resetCancel) { bindTap(resetCancel, closeResetDialog); }
+        if (resetConfirm) { bindTap(resetConfirm, performReset); }
+        if (resetInput) {
+            resetInput.addEventListener('input', setResetReady);
+            resetInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !$('#reset-confirm').disabled) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    performReset();
+                }
+            });
+        }
+        if (ovReset) {
+            ovReset.addEventListener('click', function (e) {
+                if (e.target === ovReset) { closeResetDialog(); }
+            });
+        }
+    }
+
     function refreshHome() {
         refreshHeroCycle();
         var info = paintRecentCard();
@@ -16453,6 +18135,7 @@ const game = new AntiBallsheetGame(
         }
 
         paintRecent();
+        paintProfileCard();
     }
 
     /* the other three modes stay visible as compact rows under the focused card */
@@ -16977,7 +18660,7 @@ const game = new AntiBallsheetGame(
         var meta = $('#mode-meta');
         if (tab === 'assist') {
             assistPaint();
-            if (meta) { meta.textContent = '对局 · 即时保存'; }
+            if (meta) { meta.textContent = '轨迹 · 即时保存'; }
         } else if (tab === 'look') {
             mountBallColors();
             if (meta) { meta.textContent = '颜色 · 实时'; }
@@ -18047,6 +19730,7 @@ const game = new AntiBallsheetGame(
         ovPause.classList.remove('is-open');
         ovResults.classList.remove('is-open');
         hud.classList.remove('is-dim');
+        if (ovReset) { ovReset.classList.remove('is-open'); }
     }
 
     /* ============================================================
@@ -19937,7 +21621,7 @@ const game = new AntiBallsheetGame(
        BallSheet ball colours — the two gradient modes plus every
        colour they use, editable from the 外观 screen
        ============================================================ */
-    var BCOL_KEYS = ['fixed', 'edgeHi', 'edgeLo'];
+    var BCOL_KEYS = ['base', 'gain', 'lose', 'fixed', 'edgeHi', 'edgeLo'];
     var BCOL_FALLBACK = {
         mode: 'hp', base: '#c89600', gain: '#a5ff00',
         lose: '#fa0000', fixed: '#fa96c8', edgeHi: '#3cdc78', edgeLo: '#e03b3b'
@@ -19956,27 +21640,42 @@ const game = new AntiBallsheetGame(
         box.className = 'bs-col';
         box.id = 'bs-col-box';
         box.innerHTML =
-            '<div class="bs-col-head"><b>BALLSHEET 球颜色</b><span>原版公式 · 实时生效</span></div>' +
+            '<div class="bs-col-head"><b>BALLSHEET 球颜色</b><span>三种模式 · 实时生效</span><button class="mini bs-col-reset" id="bc-reset" type="button">恢复原版</button></div>' +
             '<div class="bs-col-modes">' +
-                '<button type="button" class="bs-mode" data-bcmode="hp">① 得分平衡（球）· 原版公式</button>' +
-                '<button type="button" class="bs-mode" data-bcmode="field">② 球固定 · 边框报告血量</button>' +
+                '<button type="button" class="bs-mode" data-bcmode="hp">① 动态球色</button>' +
+                '<button type="button" class="bs-mode" data-bcmode="solid">② 单色</button>' +
+                '<button type="button" class="bs-mode" data-bcmode="field">③ 固定球 + 边框</button>' +
             '</div>' +
             '<div class="bs-col-group" data-bcgroup="hp">' +
-                '<label class="bs-ro"><span>平衡 B=0 <em>200,150,0</em></span><input type="color" id="bc-base" value="#c89600" disabled></label>' +
-                '<label class="bs-ro"><span>领先 B=+35 <em>165,255,0</em></span><input type="color" id="bc-gain" value="#a5ff00" disabled></label>' +
-                '<label class="bs-ro"><span>落后 B=-50 <em>250,0,0</em></span><input type="color" id="bc-lose" value="#fa0000" disabled></label>' +
+                '<div class="bs-dyn-head"><span>按分数自动混合</span><em>落后 → 平衡 → 领先</em></div>' +
+                '<div class="bs-dyn-bar" aria-hidden="true"><i id="bc-strip"></i></div>' +
+                '<div class="bs-anchor-row">' +
+                    '<label><span>落后</span><input type="color" id="bc-lose" value="#fa0000"></label>' +
+                    '<label><span>平衡</span><input type="color" id="bc-base" value="#c89600"></label>' +
+                    '<label><span>领先</span><input type="color" id="bc-gain" value="#a5ff00"></label>' +
+                '</div>' +
+                '<p class="bs-col-mini">三个色点分别是低分、0 分、高分时的球色，点色块即可自选，中间自动过渡。默认三色就是原版公式。</p>' +
+            '</div>' +
+            '<div class="bs-col-group" data-bcgroup="solid">' +
+                '<label class="bs-color-pick"><span>球色 <em>纯色 · 无边框</em></span><input type="color" id="bc-fixed"></label>' +
+                '<p class="bs-col-mini">整颗球保持同一颜色，不再按平衡公式变化；只影响 BALLSHEET。</p>' +
             '</div>' +
             '<div class="bs-col-group" data-bcgroup="field">' +
-                '<label><span>球固定色 <em>250,150,200</em></span><input type="color" id="bc-fixed"></label>' +
-                '<label><span>满血边框（绿）</span><input type="color" id="bc-edgeHi"></label>' +
-                '<label><span>濒死边框（红）</span><input type="color" id="bc-edgeLo"></label>' +
+                '<label class="bs-color-pick"><span>球固定色 <em>自选</em></span><input type="color" id="bc-field"></label>' +
+                '<label><span>满血边框</span><input type="color" id="bc-edgeHi"></label>' +
+                '<label><span>濒死边框</span><input type="color" id="bc-edgeLo"></label>' +
             '</div>' +
-            '<p class="bs-col-note">原作者公式：B = 每秒得分 − 压力，球色 = rgb(200−B, 150+3B, 0)，每帧按 0–255 截断。每秒得分只取最近 5 秒、固定除以 5，且不计最新一颗——所以不是吃球闪绿，颜色会慢半拍并逐帧浮动；只影响 BALLSHEET。</p>';
+            '<p class="bs-col-note">球色随「每秒得分 − 压力」变化：低分偏落后色，0 分用平衡色，高分偏领先色。只影响 BALLSHEET。</p>';
+
         host.appendChild(box);
 
         BCOL_KEYS.forEach(function (k) {
             var inp = $('#bc-' + k);
             if (inp) { inp.value = cfg[k] || BCOL_FALLBACK[k]; }
+        });
+        ['bc-fixed', 'bc-field'].forEach(function (id) {
+            var inp = $('#' + id);
+            if (inp) { inp.value = cfg.fixed || BCOL_FALLBACK.fixed; }
         });
 
         function current() {
@@ -19986,11 +21685,32 @@ const game = new AntiBallsheetGame(
         function syncMode() {
             var m = current().mode || 'hp';
             $$('.bs-mode', box).forEach(function (b) {
-                b.classList.toggle('is-on', b.getAttribute('data-bcmode') === m);
+                var on = b.getAttribute('data-bcmode') === m;
+                b.classList.toggle('is-on', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
             $$('.bs-col-group', box).forEach(function (g) {
                 g.classList.toggle('is-off', g.getAttribute('data-bcgroup') !== m);
             });
+        }
+
+        function syncInputs() {
+            var c = current();
+            ['bc-fixed', 'bc-field'].forEach(function (id) {
+                var inp = $('#' + id);
+                if (inp) { inp.value = c.fixed || BCOL_FALLBACK.fixed; }
+            });
+            ['base', 'gain', 'lose', 'edgeHi', 'edgeLo'].forEach(function (k) {
+                var inp = $('#bc-' + k);
+                if (inp) { inp.value = c[k] || BCOL_FALLBACK[k]; }
+            });
+            var strip = $('#bc-strip');
+            if (strip) {
+                strip.style.background = 'linear-gradient(90deg,' +
+                    (c.lose || BCOL_FALLBACK.lose) + ',' +
+                    (c.base || BCOL_FALLBACK.base) + ' 50%,' +
+                    (c.gain || BCOL_FALLBACK.gain) + ')';
+            }
         }
 
         function apply(patch) {
@@ -19998,6 +21718,7 @@ const game = new AntiBallsheetGame(
                 cfg = window.BallSheet.setColors(patch);
             }
             syncMode();
+            syncInputs();
         }
 
         $$('.bs-mode', box).forEach(function (b) {
@@ -20006,14 +21727,51 @@ const game = new AntiBallsheetGame(
                 apply({ mode: b.getAttribute('data-bcmode') });
             });
         });
-        BCOL_KEYS.forEach(function (k) {
+
+        var fixed = $('#bc-fixed');
+        if (fixed) {
+            ['input', 'change'].forEach(function (ev) {
+                fixed.addEventListener(ev, function () { apply({ fixed: this.value }); });
+            });
+        }
+        var field = $('#bc-field');
+        if (field) {
+            ['input', 'change'].forEach(function (ev) {
+                field.addEventListener(ev, function () { apply({ fixed: this.value }); });
+            });
+        }
+        ['base', 'gain', 'lose'].forEach(function (k) {
             var inp = $('#bc-' + k);
             if (!inp) { return; }
-            inp.addEventListener('input', function () { apply(patchObj(k, this.value)); });
-            inp.addEventListener('change', function () { apply(patchObj(k, this.value)); });
+            ['input', 'change'].forEach(function (ev) {
+                inp.addEventListener(ev, function () { apply(patchObj(k, this.value)); });
+            });
         });
+        ['edgeHi', 'edgeLo'].forEach(function (k) {
+            var inp = $('#bc-' + k);
+            if (!inp) { return; }
+            ['input', 'change'].forEach(function (ev) {
+                inp.addEventListener(ev, function () { apply(patchObj(k, this.value)); });
+            });
+        });
+        var reset = $('#bc-reset');
+        if (reset) {
+            bindTap(reset, function () {
+                sfx(400);
+                apply({
+                    mode: BCOL_FALLBACK.mode,
+                    base: BCOL_FALLBACK.base,
+                    gain: BCOL_FALLBACK.gain,
+                    lose: BCOL_FALLBACK.lose,
+                    fixed: BCOL_FALLBACK.fixed,
+                    edgeHi: BCOL_FALLBACK.edgeHi,
+                    edgeLo: BCOL_FALLBACK.edgeLo
+                });
+            });
+        }
 
         syncMode();
+        syncInputs();
     }
 
     /* ============================================================
@@ -20299,6 +22057,7 @@ const game = new AntiBallsheetGame(
         doc.addEventListener('keydown', initAudio, { once: true });
 
         initGithubMenu();
+        bindProfileControls();
 
         var langBtn = $('#btn-lang');
         if (langBtn) {
@@ -20460,6 +22219,14 @@ const game = new AntiBallsheetGame(
         });
         var audioTest = $('#audio-test');
         if (audioTest) { bindTap(audioTest, function () { sfx(620); }); }
+        var audioReset = $('#audio-reset');
+        if (audioReset) {
+            bindTap(audioReset, function () {
+                saveAudioPrefs(AUDIO_DEFAULT);
+                applyAudioPrefs();
+                sfx(620);
+            });
+        }
 
         bindTap($('#res-retry'), function () { sfx(720); retryRun(); });
         bindTap($('#res-mode'), function () {
@@ -20577,6 +22344,18 @@ const game = new AntiBallsheetGame(
                 e.stopImmediatePropagation();
                 restartRun();
             }
+            return;
+        }
+
+        /* ---- reset data dialog ---- */
+        if (ovReset && ovReset.classList.contains('is-open')) {
+            if (k === 'Escape') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                closeResetDialog();
+                return;
+            }
+            e.stopImmediatePropagation();
             return;
         }
 
