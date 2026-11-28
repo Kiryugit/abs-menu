@@ -69,7 +69,7 @@ body:has(.ui-root.is-hidden):not(.game-bg-grid) { background: #000; }
 
 .game-bg .bg-vignette { inset: 0; }
 
-/* 真正旋转的是这块 600×600 的场地本体：黑底、青色边框、
+/* 真正旋转的是这块 600×600 的场地本体：黑底、白色边框、
    内部命中圈和球全部跟着转。外层容器只负责定位和接收坐标。 */
 .bs-field {
     position: absolute;
@@ -77,7 +77,7 @@ body:has(.ui-root.is-hidden):not(.game-bg-grid) { background: #000; }
     z-index: 0;
     box-sizing: border-box;
     background: #000;
-    border: 2px solid rgba(0, 255, 255, 0.5);
+    border: 2px solid #ffffff;
     transform-origin: 50% 50%;
 }
 
@@ -5697,91 +5697,86 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
     filter: brightness(.94);
 }
 
+/* 倒计时：180 × 35 进度条，沿用局内左下 HUD 的暗色卡片语言 */
 .st-count {
     position: absolute;
-    inset: 0;
+    left: 50%;
+    top: 50%;
+    width: 180px;
+    height: 35px;
+    transform: translate(-50%, -50%) scale(var(--stage-inv, 1));
     display: none;
     align-items: center;
     justify-content: center;
+    box-sizing: border-box;
     z-index: 4;
-    font-family: var(--mono);
-    font-size: 96px;
-    font-weight: 600;
-    line-height: 1;
-    color: #d8ff5a;
-    background: transparent;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-left: 2px solid color-mix(in srgb, var(--cdc, #d8ff5a) 72%, transparent);
+    border-radius: 3px;
+    background: linear-gradient(155deg, rgba(12, 16, 17, .94), rgba(6, 8, 9, .84));
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .035);
+    backdrop-filter: blur(9px);
     pointer-events: none;
+    font-family: var(--mono);
 }
 
-/* single dial face under the ring — solid, no blur or stacked shadow */
 .st-count::before {
     content: "";
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 200px;
-    height: 200px;
-    margin: -100px 0 0 -100px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 36%,
-        #18221c 0,
-        #0c110e 56%,
-        #070a08 100%);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cdc, #d8ff5a) 30%, transparent),
-        inset 0 1px 0 rgba(255, 255, 255, .08);
-    pointer-events: none;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: calc(var(--cd, 0) * 100%);
+    background:
+        linear-gradient(90deg,
+            color-mix(in srgb, var(--cdc, #d8ff5a) 10%, transparent),
+            color-mix(in srgb, var(--cdc, #d8ff5a) 3%, transparent));
+    border-right: 1px solid color-mix(in srgb, var(--cdc, #d8ff5a) 76%, transparent);
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--cdc, #d8ff5a) 42%, transparent);
     z-index: 0;
 }
 
-/* 倒计时圆环：每一秒从满圈走空，数字越大越快 */
-.st-ring {
+.st-count::after {
+    content: "";
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 200px;
-    height: 200px;
-    margin: -100px 0 0 -100px;
-    transform: rotate(-90deg);
-    overflow: visible;
-    pointer-events: none;
-    z-index: 1;
-    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--cdc, #d8ff5a) 34%, transparent));
-}
-
-.st-ring-track {
-    stroke: rgba(255, 255, 255, .10);
-}
-
-.st-ring-arc {
-    stroke: var(--cdc, #d8ff5a);
-    transition: stroke .18s linear;
+    inset: 0;
+    background: repeating-linear-gradient(90deg,
+        rgba(255, 255, 255, .055) 0 1px,
+        transparent 1px 18px);
+    opacity: .45;
+    z-index: 0;
 }
 
 .st-cd-num {
     position: relative;
     z-index: 1;
     display: inline-block;
+    margin: 0;
+    padding: 0 0 1px;
     font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: .10em;
+    font-variant-numeric: tabular-nums;
     color: var(--cdc, #d8ff5a);
-    text-shadow: 0 2px 12px rgba(0, 0, 0, .92), 0 0 20px currentColor;
-    padding: .08em .12em .10em;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, .92), 0 0 16px color-mix(in srgb, var(--cdc, #d8ff5a) 45%, transparent);
     border: 0;
     border-radius: 0;
     background: transparent;
     box-shadow: none;
 }
 
-/* 小数秒（例如 1.5 s）多一位字符，收小字号避免顶到圆环 */
-.st-cd-num.is-frac {
-    font-size: 72px;
-}
+.st-cd-num.is-frac { font-size: 20px; }
 
 .st-cd-num.is-tick {
-    animation: st-cd-pop .38s ease-out;
+    animation: st-cd-pop .32s ease-out;
 }
 
 @keyframes st-cd-pop {
-    0% { transform: scale(1.16); opacity: .62; }
+    0% { transform: scale(1.10); opacity: .66; }
     100% { transform: scale(1); opacity: 1; }
 }
 
@@ -9146,7 +9141,7 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
 .bha-foot { border-top-color: var(--hairline); }
 
 .bs-field {
-    border-color: color-mix(in srgb, var(--accent) 58%, transparent);
+    border-color: #ffffff;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 30px 95px -34px rgba(0, 0, 0, .9);
 }
 
@@ -11961,6 +11956,330 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
     .home-lower { display: none; }
 }
 </style>
+<style>
+/* ============================================================
+   Appearance cards · every colour gets a miniature live preview
+   ============================================================ */
+#slot-look .settings-container > .look-color-card {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) 38px;
+    grid-template-areas:
+        "thumb meta swatch"
+        ". alpha alpha";
+    align-items: center;
+    column-gap: 9px;
+    row-gap: 7px;
+    padding: 9px 10px;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgba(255, 255, 255, .018);
+    min-width: 0;
+    transition: border-color .15s, background-color .15s;
+}
+#slot-look .settings-container > .look-color-card:not(.is-border) {
+    grid-template-areas: "thumb meta swatch";
+}
+#slot-look .settings-container > .look-color-card:hover,
+#slot-look .settings-container > .look-color-card:focus-within {
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, .032);
+}
+#slot-look .settings-container > .look-color-card > span {
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    color: inherit;
+}
+.look-card-thumb {
+    position: relative;
+    grid-area: thumb;
+    width: 46px;
+    height: 38px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: #050606;
+    flex: none;
+}
+.look-card-meta {
+    grid-area: meta;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.look-card-name {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    line-height: 1.25;
+    letter-spacing: .06em;
+    text-overflow: ellipsis;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+.look-card-val {
+    display: block;
+    overflow: hidden;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.3;
+    letter-spacing: .07em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#slot-look .look-card-swatch {
+    grid-area: swatch;
+    width: 38px !important;
+    height: 26px !important;
+    margin: 0;
+}
+.look-card-alpha {
+    grid-area: alpha;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding-top: 2px;
+    border-top: 1px dashed rgba(255, 255, 255, .07);
+}
+.look-card-alpha span {
+    flex: none;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.look-card-alpha input[type="range"] {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 46px;
+    height: 12px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.look-card-alpha b {
+    flex: none;
+    width: 30px;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 8px;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* miniature scenes */
+.lt-grid {
+    position: absolute;
+    inset: 0;
+    opacity: .38;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .17) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .17) 1px, transparent 1px);
+    background-size: 10px 10px;
+}
+.lt-mark {
+    position: absolute;
+    left: 5px;
+    bottom: 4px;
+    color: rgba(255, 255, 255, .82);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .02em;
+}
+.lt-sheet {
+    position: absolute;
+    inset: 5px 4px;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 2px;
+    background: var(--pv, #111);
+}
+.lt-sheet::before,
+.lt-sheet::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    height: 2px;
+    background: rgba(255, 255, 255, .25);
+}
+.lt-sheet::before { right: 12px; top: 6px; }
+.lt-sheet::after { right: 6px; bottom: 6px; }
+.lt-field {
+    position: absolute;
+    inset: 6px 5px;
+    border: 1px solid rgba(255, 255, 255, .22);
+    background: var(--pv, #000);
+}
+.lt-field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, transparent 48%, rgba(255, 255, 255, .1) 50%, transparent 52%),
+        linear-gradient(transparent 48%, rgba(255, 255, 255, .1) 50%, transparent 52%);
+}
+.lt-check {
+    position: absolute;
+    inset: 0;
+    background-color: #141718;
+    background-image:
+        linear-gradient(45deg, #262b2d 25%, transparent 25%, transparent 75%, #262b2d 75%),
+        linear-gradient(45deg, #262b2d 25%, transparent 25%, transparent 75%, #262b2d 75%);
+    background-position: 0 0, 5px 5px;
+    background-size: 10px 10px;
+}
+.lt-ring {
+    inset: 5px;
+    border: 2px solid var(--pv-border, #fff);
+    background: #000;
+}
+.lt-ring::after { display: none; }
+.lt-ball {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--pv, #fa96c8);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .32);
+    transform: translate(-50%, -50%);
+}
+.look-color-card[data-look-kind="target"] .lt-field { background: #000; }
+.lt-hud {
+    color: var(--pv, #5bf2dc);
+    position: absolute;
+    inset: 6px 4px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 1px;
+    background: #090c0d;
+}
+.lt-hud::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 5px;
+    right: 4px;
+    height: 2px;
+    background: currentColor;
+    opacity: .35;
+}
+.lt-aa {
+    position: absolute;
+    left: 5px;
+    bottom: 3px;
+    color: var(--pv, #5bf2dc);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* blur preview */
+.blur-preview {
+    position: relative;
+    flex: none;
+    width: 60px;
+    height: 32px;
+    margin-left: auto;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: #0b0e0f;
+}
+.bp-lines {
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(115deg, rgba(91, 242, 220, .7) 0 2px, transparent 2px 7px),
+        linear-gradient(180deg, #23292b, #0b0e0f);
+}
+.bp-glass {
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(255, 255, 255, .4);
+    border-radius: 1px;
+    background: rgba(12, 16, 17, .42);
+    -webkit-backdrop-filter: blur(var(--blur, 3px));
+    backdrop-filter: blur(var(--blur, 3px));
+}
+.bp-text {
+    position: absolute;
+    left: 8px;
+    bottom: 7px;
+    color: rgba(255, 255, 255, .8);
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: .08em;
+}
+
+/* ball colour preview chips */
+.bc-mini {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 24px;
+    margin-left: auto;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: #000;
+    flex: none;
+}
+.bc-mini b {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+.bc-mini i {
+    position: absolute;
+    inset: 3px;
+    border: 1px solid transparent;
+    border-radius: 1px;
+}
+.bc-anchor-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-left: 5px;
+    border-radius: 50%;
+    vertical-align: 1px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .22);
+}
+
+@media (max-width: 1000px) {
+    #slot-look .settings-container {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 8px;
+    }
+}
+
+@media (max-width: 520px) {
+    #slot-look .settings-container > .look-color-card {
+        grid-template-columns: 42px minmax(0, 1fr) 36px;
+        column-gap: 8px;
+        padding: 8px;
+    }
+    .look-card-thumb { width: 42px; height: 35px; }
+    .bc-mini { width: 34px; }
+    .blur-preview { width: 52px; }
+}
+</style>
 </head>
 
 <body>
@@ -12508,6 +12827,9 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                                     <div>
                                         <h3>界面质感 <em>UI</em></h3>
                                         <p>弹窗和抽屉背后的模糊程度，0 = 完全清晰</p>
+                                    </div>
+                                    <div class="blur-preview" id="ui-blur-preview" aria-hidden="true">
+                                        <i class="bp-lines"></i><i class="bp-glass"></i><span class="bp-text">Aa</span>
                                     </div>
                                     <span class="pill" id="ui-blur-pill">3 px</span>
                                 </div>
@@ -13639,7 +13961,7 @@ const DEFAULT_COLORS = {
     htmlBackground: '#111111',
     bodyBackground: '#111111',
     gameContainerBackground: '#000000',
-    gameContainerBorder: '#004444',
+    gameContainerBorder: '#ffffff',
     ballBackground: '#fa96c8',
     title: '#5BF2DC'
 };
@@ -13656,32 +13978,142 @@ const settings = [
     { label: 'Ball size: ', id: 'ball-size', valueId: 'ball-size-value', min: 5, max: 20, value: 10, labels: ['20%', '15%', '10%', '5%'] },
     { label: 'Cursor size (visual only): ', id: 'cursor-size', valueId: 'cursor-size-value', min: 0, max: 64, value: 8, step: 2, labels: [64, 56, 48, 40, 32, 24, 16, 8, 0] }
 ];</script>
-    <script>function createColorPicker(styleName, cssProperty, captionText, initialColor) {
+    <script>function lookPreviewMarkup(kind) {
+    switch (kind) {
+    case 'main': return '<i class="lt-grid"></i><i class="lt-mark">ab</i>';
+    case 'settings': return '<i class="lt-sheet"></i>';
+    case 'field': return '<i class="lt-field"></i>';
+    case 'border': return '<i class="lt-check"></i><i class="lt-field lt-ring"></i>';
+    case 'target': return '<i class="lt-field"></i><i class="lt-ball"></i>';
+    case 'info': return '<i class="lt-hud"></i><i class="lt-aa">Aa</i>';
+    default: return '';
+    }
+}
+function lookPreviewKind(captionText) {
+    return {
+        'Main background': 'main',
+        'Settings screen background': 'settings',
+        'Gamefield background': 'field',
+        'Gamefield border': 'border',
+        'Target color': 'target',
+        'Info text color': 'info'
+    }[captionText] || 'main';
+}
+function colorWithAlpha(hex, percent) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length !== 6) { return hex; }
+    var r = parseInt(h.slice(0, 2), 16);
+    var g = parseInt(h.slice(2, 4), 16);
+    var b = parseInt(h.slice(4, 6), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + (Math.max(0, Math.min(100, percent)) / 100).toFixed(3) + ')';
+}
+function createColorPicker(styleName, cssProperty, captionText, initialColor) {
+    const isBorder = captionText === 'Gamefield border';
+    const kind = lookPreviewKind(captionText);
     const container = document.createElement('div');
-    container.style.marginBottom = '5px';
+    container.className = 'look-color-card' + (isBorder ? ' is-border' : '');
+    container.setAttribute('data-look-kind', kind);
+
+    const thumb = document.createElement('span');
+    thumb.className = 'look-card-thumb';
+    thumb.setAttribute('aria-hidden', 'true');
+    thumb.innerHTML = lookPreviewMarkup(kind);
+    container.appendChild(thumb);
+
+    const meta = document.createElement('span');
+    meta.className = 'look-card-meta';
     const caption = document.createElement('span');
+    caption.className = 'look-card-name';
     caption.textContent = captionText;
-    caption.style.marginRight = '10px';
+    caption.title = captionText;
+    const value = document.createElement('span');
+    value.className = 'look-card-val';
+    meta.appendChild(caption);
+    meta.appendChild(value);
+    container.appendChild(meta);
+
     const colorPicker = document.createElement('input');
     colorPicker.type = 'color';
     colorPicker.id = `color-picker${captionText}`;
+    colorPicker.className = 'look-card-swatch';
+    colorPicker.setAttribute('aria-label', captionText);
     const storedColor = localStorage.getItem(colorPicker.id);
     colorPicker.value = storedColor ? storedColor : initialColor;
-    const elements = document.querySelectorAll(styleName);
-    elements.forEach(element => {
-        element.style[cssProperty] = colorPicker.value;
-    });
-    colorPicker.addEventListener('input', function () {
+    container.appendChild(colorPicker);
+
+    let alpha = 100;
+    let alphaWrap = null;
+    let alphaRange = null;
+    let alphaValue = null;
+    if (isBorder) {
+        const storedAlpha = localStorage.getItem(colorPicker.id + '-alpha');
+        if (storedAlpha !== null && isFinite(Number(storedAlpha))) {
+            alpha = Math.max(0, Math.min(100, Number(storedAlpha)));
+        }
+        alphaWrap = document.createElement('div');
+        alphaWrap.className = 'look-card-alpha';
+        const alphaLabel = document.createElement('span');
+        alphaLabel.textContent = 'Opacity';
+        alphaRange = document.createElement('input');
+        alphaRange.type = 'range';
+        alphaRange.min = '0';
+        alphaRange.max = '100';
+        alphaRange.step = '1';
+        alphaRange.value = String(alpha);
+        alphaRange.setAttribute('aria-label', 'Gamefield border opacity');
+        alphaValue = document.createElement('b');
+        alphaValue.textContent = alpha + '%';
+        alphaWrap.appendChild(alphaLabel);
+        alphaWrap.appendChild(alphaRange);
+        alphaWrap.appendChild(alphaValue);
+        container.appendChild(alphaWrap);
+    }
+
+    let fieldBorderCss = colorPicker.value;
+
+    function paint() {
         const elements = document.querySelectorAll(styleName);
+        fieldBorderCss = isBorder ? colorWithAlpha(colorPicker.value, alpha) : colorPicker.value;
         elements.forEach(element => {
-            element.style[cssProperty] = colorPicker.value;
+            element.style[cssProperty] = fieldBorderCss;
         });
-    });
+        thumb.style.setProperty('--pv', colorPicker.value);
+        if (isBorder) {
+            thumb.style.setProperty('--pv-border', fieldBorderCss);
+            value.textContent = colorPicker.value.toUpperCase();
+            if (alphaRange) { alphaRange.value = String(alpha); }
+            if (alphaValue) { alphaValue.textContent = alpha + '%'; }
+            window.absFieldBorderCss = function () { return fieldBorderCss; };
+            window.absApplyFieldBorder = function () {
+                document.querySelectorAll('#bs-field').forEach(function (element) {
+                    element.style.borderColor = fieldBorderCss;
+                });
+            };
+            window.absSetFieldBorderAlpha = function (next) {
+                alpha = Math.max(0, Math.min(100, Number(next)));
+                paint();
+            };
+        } else {
+            value.textContent = colorPicker.value.toUpperCase();
+        }
+    }
+
+    paint();
+
+    colorPicker.addEventListener('input', paint);
     colorPicker.addEventListener('change', function () {
         localStorage.setItem(colorPicker.id, colorPicker.value);
     });
-    container.appendChild(caption);
-    container.appendChild(colorPicker);
+    if (isBorder) {
+        alphaRange.addEventListener('input', function () {
+            alpha = Math.max(0, Math.min(100, Number(this.value)));
+            paint();
+        });
+        alphaRange.addEventListener('change', function () {
+            localStorage.setItem(colorPicker.id + '-alpha', String(alpha));
+        });
+    }
+
     return container;
 }
 function rgbToHex(rgb) {
@@ -13716,6 +14148,11 @@ function setColorsToDefault() {
         if (colorPicker) {
             colorPicker.value = picker.initialColor;
             localStorage.setItem(colorPicker.id, colorPicker.value);
+            if (picker.captionText === 'Gamefield border' && window.absSetFieldBorderAlpha) {
+                localStorage.setItem(colorPicker.id + '-alpha', '100');
+                window.absSetFieldBorderAlpha(100);
+            }
+            colorPicker.dispatchEvent(new Event('input', { bubbles: true }));
         }
     });
 }
@@ -14932,7 +15369,9 @@ const game = new AntiBallsheetGame(
         var out = mixFor(C, balance, drain);
 
         if (el.field) {
-            el.field.style.borderColor = (C.mode === 'field') ? out.edge : '';
+            el.field.style.borderColor = (C.mode === 'field')
+                ? out.edge
+                : (typeof window.absFieldBorderCss === 'function' ? window.absFieldBorderCss() : '');
         }
         el.ball.style.background = out.ball;
         el.ball.style.boxShadow = 'none';
@@ -15140,7 +15579,7 @@ const game = new AntiBallsheetGame(
             paintBall();
         }
         showStage(false);
-        if (el.field) { el.field.style.borderColor = ''; }
+        if (el.field) { el.field.style.borderColor = (typeof window.absFieldBorderCss === 'function') ? window.absFieldBorderCss() : ''; }
         var cb = S.onFinish;
         var data = { run: run, prevPb: prevPb, reactions: S.reactions.slice(), t: t };
         if (cb) { cb(data); }
@@ -15172,7 +15611,7 @@ const game = new AntiBallsheetGame(
         S.onFinish = onFinish || null;
         S.colors = colorState(readColorCfg());
         S.feel = readFeel();
-        if (el.field) { el.field.style.borderColor = ''; }
+        if (el.field) { el.field.style.borderColor = (typeof window.absFieldBorderCss === 'function') ? window.absFieldBorderCss() : ''; }
 
         sizeBall();
         showStage(true);
@@ -15189,7 +15628,7 @@ const game = new AntiBallsheetGame(
         S.paused = false;
         if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
         showStage(false);
-        if (el.field) { el.field.style.borderColor = ''; }
+        if (el.field) { el.field.style.borderColor = (typeof window.absFieldBorderCss === 'function') ? window.absFieldBorderCss() : ''; }
         var row = document.getElementById('bs-row');
         if (row) { row.classList.remove('is-on'); }
     }
@@ -15257,7 +15696,7 @@ const game = new AntiBallsheetGame(
         setColors: function (patch) {
             var cfg = saveColorCfg(patch || {});
             S.colors = colorState(cfg);
-            if (el.field) { el.field.style.borderColor = ''; }
+            if (el.field) { el.field.style.borderColor = (typeof window.absFieldBorderCss === 'function') ? window.absFieldBorderCss() : ''; }
             if (S.active && !S.paused) { paintBall(); }
             return cfg;
         },
@@ -15846,17 +16285,7 @@ const game = new AntiBallsheetGame(
         count.className = 'st-count';
         count.id = 'st-count';
         count.style.display = 'none';
-        /* 倒计时圆环：SVG 弧长随时间收缩，比 conic 遮罩可靠 */
-        var ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        ring.setAttribute('viewBox', '0 0 200 200');
-        ring.setAttribute('class', 'st-ring');
-        ring.innerHTML =
-            '<circle class="st-ring-track" cx="100" cy="100" r="88" fill="none" stroke-width="6"/>' +
-            '<circle class="st-ring-arc" cx="100" cy="100" r="88" fill="none" stroke-width="6" ' +
-                'stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="0"/>';
-        count.appendChild(ring);
-        var arc = ring.querySelector('.st-ring-arc');
-        S.arc = arc;
+        /* 倒计时进度条：--cd 控制填充宽度，数字居中叠在上面 */
         var num = document.createElement('i');
         num.className = 'st-cd-num';
         count.appendChild(num);
@@ -16180,6 +16609,11 @@ const game = new AntiBallsheetGame(
         S.phase = 'count';
         S.lastN = 0;
         S.countEnd = performance.now() + S.cdMs;
+        var cbox = $('st-count');
+        if (cbox) {
+            cbox.style.setProperty('--cd', '1');
+            cbox.style.setProperty('--cdc', S.cdMs <= 1000 ? '#ff5a4a' : (S.cdMs <= 2000 ? '#ffd24a' : '#d8ff5a'));
+        }
     }
 
     function countText(remain, total) {
@@ -16221,12 +16655,11 @@ const game = new AntiBallsheetGame(
                     }
                     cbox.setAttribute('data-n', shown);
                 }
-                /* the ring drains once across the whole custom duration */
+                /* the bar drains once across the whole custom duration */
                 var sec = Math.max(0, remain) / 1000;
                 var p = S.cdMs > 0 ? clamp(remain / S.cdMs, 0, 1) : 0;
                 cbox.style.setProperty('--cd', p.toFixed(3));
                 cbox.style.setProperty('--cdc', sec <= 1 ? '#ff5a4a' : (sec <= 2 ? '#ffd24a' : '#d8ff5a'));
-                if (S.arc) { S.arc.setAttribute('stroke-dashoffset', (552.9 * (1 - p)).toFixed(1)); }
             }
             if (remain <= 0) { beginPlay(); }
         }
@@ -17044,6 +17477,8 @@ const game = new AntiBallsheetGame(
         if (lab) { lab.textContent = u.blur + ' px'; }
         var pill = document.getElementById('ui-blur-pill');
         if (pill) { pill.textContent = u.blur + ' px'; }
+        var blurPreview = document.getElementById('ui-blur-preview');
+        if (blurPreview) { blurPreview.style.setProperty('--blur', u.blur + 'px'); }
         Array.prototype.forEach.call(document.querySelectorAll('.bg-opt'), function (b) {
             b.classList.toggle('is-on', b.getAttribute('data-bg') === u.bg);
         });
@@ -19119,6 +19554,7 @@ const game = new AntiBallsheetGame(
             c.style.position = '';
             c.style.top = '';
             c.style.left = '';
+            c.style.removeProperty('--stage-inv');
             return;
         }
         var w = FIELD_PX * s;
@@ -19126,6 +19562,7 @@ const game = new AntiBallsheetGame(
             ? leftBound + Math.max(4, (vw - leftBound - rightBound - w) / 2)
             : Math.max(6, (vw - w) / 2);
         var y = top + Math.max(4, (availH - w) / 2);
+        c.style.setProperty('--stage-inv', (1 / s).toFixed(4));
         c.style.position = 'fixed';
         c.style.transformOrigin = 'top left';
         c.style.transform = 'scale(' + s.toFixed(4) + ')';
@@ -19367,11 +19804,15 @@ const game = new AntiBallsheetGame(
     }
 
     /* the BallSheet "border reports hp" mode paints an inline border
-       colour on the shared stage — make sure the other two modes never
-       inherit it */
+       colour on the shared stage — every other mode falls back to the
+       user's custom border (including its opacity) */
     function clearFieldTint() {
         var c = doc.querySelector('#bs-field');
-        if (c) { c.style.borderColor = ''; }
+        if (c) {
+            c.style.borderColor = (typeof window.absFieldBorderCss === 'function')
+                ? window.absFieldBorderCss()
+                : '';
+        }
     }
 
     /* schulte runs wear the reference site's light skin: pure black
@@ -19397,7 +19838,9 @@ const game = new AntiBallsheetGame(
             if (f) {
                 f.classList.remove('is-st');
                 f.style.backgroundColor = '';
-                f.style.borderColor = '';
+                f.style.borderColor = (typeof window.absFieldBorderCss === 'function')
+                    ? window.absFieldBorderCss()
+                    : '';
             }
             if (de) { de.style.backgroundColor = ''; }
             doc.body.style.backgroundColor = '';
@@ -21650,20 +22093,20 @@ const game = new AntiBallsheetGame(
                 '<div class="bs-dyn-head"><span>按分数自动混合</span><em>落后 → 平衡 → 领先</em></div>' +
                 '<div class="bs-dyn-bar" aria-hidden="true"><i id="bc-strip"></i></div>' +
                 '<div class="bs-anchor-row">' +
-                    '<label><span>落后</span><input type="color" id="bc-lose" value="#fa0000"></label>' +
-                    '<label><span>平衡</span><input type="color" id="bc-base" value="#c89600"></label>' +
-                    '<label><span>领先</span><input type="color" id="bc-gain" value="#a5ff00"></label>' +
+                    '<label><span>落后<i class="bc-anchor-dot" id="bc-lose-dot"></i></span><input type="color" id="bc-lose" value="#fa0000"></label>' +
+                    '<label><span>平衡<i class="bc-anchor-dot" id="bc-base-dot"></i></span><input type="color" id="bc-base" value="#c89600"></label>' +
+                    '<label><span>领先<i class="bc-anchor-dot" id="bc-gain-dot"></i></span><input type="color" id="bc-gain" value="#a5ff00"></label>' +
                 '</div>' +
                 '<p class="bs-col-mini">三个色点分别是低分、0 分、高分时的球色，点色块即可自选，中间自动过渡。默认三色就是原版公式。</p>' +
             '</div>' +
             '<div class="bs-col-group" data-bcgroup="solid">' +
-                '<label class="bs-color-pick"><span>球色 <em>纯色 · 无边框</em></span><input type="color" id="bc-fixed"></label>' +
+                '<label class="bs-color-pick"><span>球色 <em>纯色 · 无边框</em></span><i class="bc-mini" id="bc-solid-prev" aria-hidden="true"><b></b></i><input type="color" id="bc-fixed"></label>' +
                 '<p class="bs-col-mini">整颗球保持同一颜色，不再按平衡公式变化；只影响 BALLSHEET。</p>' +
             '</div>' +
             '<div class="bs-col-group" data-bcgroup="field">' +
-                '<label class="bs-color-pick"><span>球固定色 <em>自选</em></span><input type="color" id="bc-field"></label>' +
-                '<label><span>满血边框</span><input type="color" id="bc-edgeHi"></label>' +
-                '<label><span>濒死边框</span><input type="color" id="bc-edgeLo"></label>' +
+                '<label class="bs-color-pick"><span>球固定色 <em>自选</em></span><i class="bc-mini" id="bc-field-prev" aria-hidden="true"><b></b><i></i></i><input type="color" id="bc-field"></label>' +
+                '<label><span>满血边框</span><i class="bc-mini" id="bc-edgeHi-prev" aria-hidden="true"><b></b><i></i></i><input type="color" id="bc-edgeHi"></label>' +
+                '<label><span>濒死边框</span><i class="bc-mini" id="bc-edgeLo-prev" aria-hidden="true"><b></b><i></i></i><input type="color" id="bc-edgeLo"></label>' +
             '</div>' +
             '<p class="bs-col-note">球色随「每秒得分 − 压力」变化：低分偏落后色，0 分用平衡色，高分偏领先色。只影响 BALLSHEET。</p>';
 
@@ -21711,6 +22154,26 @@ const game = new AntiBallsheetGame(
                     (c.base || BCOL_FALLBACK.base) + ' 50%,' +
                     (c.gain || BCOL_FALLBACK.gain) + ')';
             }
+
+            /* colour chips mirror the exact ball / ring they control */
+            [['lose', 'bc-lose-dot'], ['base', 'bc-base-dot'], ['gain', 'bc-gain-dot']].forEach(function (pair) {
+                var dot = document.getElementById(pair[1]);
+                if (dot) { dot.style.background = c[pair[0]] || BCOL_FALLBACK[pair[0]]; }
+            });
+            var fixedColor = c.fixed || BCOL_FALLBACK.fixed;
+            var solidPrev = $('#bc-solid-prev');
+            if (solidPrev) { solidPrev.querySelector('b').style.background = fixedColor; }
+            var fieldPrev = $('#bc-field-prev');
+            if (fieldPrev) {
+                fieldPrev.querySelector('b').style.background = fixedColor;
+                fieldPrev.querySelector('i').style.borderColor = c.edgeHi || BCOL_FALLBACK.edgeHi;
+            }
+            [['bc-edgeHi-prev', c.edgeHi || BCOL_FALLBACK.edgeHi], ['bc-edgeLo-prev', c.edgeLo || BCOL_FALLBACK.edgeLo]].forEach(function (pair) {
+                var chip = $('#' + pair[0]);
+                if (!chip) { return; }
+                chip.querySelector('b').style.background = fixedColor;
+                chip.querySelector('i').style.borderColor = pair[1];
+            });
         }
 
         function apply(patch) {
@@ -21817,6 +22280,7 @@ const game = new AntiBallsheetGame(
         'Settings screen background': '设置页背景',
         'Gamefield background': '场地背景',
         'Gamefield border': '场地边框',
+        'Opacity': '透明度',
         'Target color': '目标球颜色',
         'Info text color': '信息文字颜色',
         'Cursor color': '光标颜色',
