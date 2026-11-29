@@ -545,6 +545,20 @@ body {
     background: radial-gradient(120% 90% at 50% 35%, transparent 40%, rgba(0, 0, 0, var(--vig, .55)) 100%);
 }
 
+/* a live run gets a static backdrop: the 280 Hz budget belongs to input and
+   the ball, not to drifting grid/orb layers behind the HUD */
+body:has(#abs-hud.is-on) .bg-grid,
+body:has(#abs-hud.is-on) .orb {
+    animation-play-state: paused;
+}
+
+/* the HP bar is already refreshed at 60 Hz; tweening its width would ask the
+   browser for a fresh layout on every 280 Hz frame for no visible gain */
+body:has(#abs-hud.is-on.is-ball-hud) .hud-bar i,
+body:has(#abs-hud.is-on.is-ball-hud) .bha-bar > i {
+    transition: none;
+}
+
 /* ---------- top bar ---------- */
 .shell {
     min-height: 100vh;
@@ -15687,6 +15701,7 @@ const game = new AntiBallsheetGame(
         x: 0,
         y: 0,
         raf: 0,
+        lastMetrics: 0,
         cfg: null,
         onFinish: null,
         muted: false,
@@ -15695,6 +15710,17 @@ const game = new AntiBallsheetGame(
     };
 
     var snd = null;
+    /* high-refresh guard: DOM text/style is only touched when the painted
+       value actually changes, not on every 280 Hz animation frame. */
+    var hudCache = {};
+    var ballCache = { pos: '', bg: '', field: '', shadow: '' };
+    var HUD_METRICS_MS = 16;
+
+    function hudText(node, key, value) {
+        if (!node || hudCache[key] === value) { return; }
+        hudCache[key] = value;
+        node.textContent = value;
+    }
 
     function grab() {
         if (el.container) { return; }
@@ -15761,25 +15787,51 @@ const game = new AntiBallsheetGame(
         }
     }
 
-    function paintBall() {
+    function paintBallPos() {
         if (!el.ball) { return; }
         var r = ballRadius();
-        el.ball.style.transform = 'translate3d(' + (S.x - r).toFixed(2) + 'px,' +
+        var tf = 'translate3d(' + (S.x - r).toFixed(2) + 'px,' +
             (S.y - r).toFixed(2) + 'px,0)';
+        if (ballCache.pos === tf) { return; }
+        ballCache.pos = tf;
+        el.ball.style.transform = tf;
+        el.ball.style.boxShadow = 'none';
+        ballCache.shadow = 'none';
+    }
 
+    function paintBallColor(t, eps) {
+        if (!el.ball) { return; }
+        if (typeof t !== 'number') { t = elapsedSec(performance.now()); }
+        if (typeof eps !== 'number') { eps = epsAt(t); }
         var C = S.colors || colorState(COLOR_DEFAULT);
-        var t = elapsedSec(performance.now());
-        var balance = epsAt(t) - pressureAt(t);
+        var balance = eps - pressureAt(t);
         var drain = 1 - hpRatio();
         var out = mixFor(C, balance, drain);
-
-        if (el.field) {
-            el.field.style.borderColor = (C.mode === 'field')
-                ? out.edge
-                : (typeof window.absFieldBorderCss === 'function' ? window.absFieldBorderCss() : '');
+        var fieldCss = (C.mode === 'field')
+            ? out.edge
+            : (typeof window.absFieldBorderCss === 'function' ? window.absFieldBorderCss() : '');
+        if (el.field && ballCache.field !== fieldCss) {
+            ballCache.field = fieldCss;
+            el.field.style.borderColor = fieldCss;
         }
-        el.ball.style.background = out.ball;
-        el.ball.style.boxShadow = 'none';
+        if (ballCache.bg !== out.ball) {
+            ballCache.bg = out.ball;
+            el.ball.style.background = out.ball;
+        }
+        if (ballCache.shadow !== 'none') {
+            ballCache.shadow = 'none';
+            el.ball.style.boxShadow = 'none';
+        }
+    }
+
+    function paintBall(t, eps) {
+        /* force repaint: used on a fresh placement, colour change or restart */
+        ballCache.pos = '';
+        ballCache.bg = '';
+        ballCache.field = '';
+        ballCache.shadow = '';
+        paintBallPos();
+        paintBallColor(t, eps);
     }
 
     /* a fresh run (start or R restart) always puts the ball dead centre,
@@ -15833,18 +15885,29 @@ const game = new AntiBallsheetGame(
     }
 
     /* ---------------- hud ---------------- */
-    function paintHud(t, eps) {
-        if (el.time) { el.time.textContent = t.toFixed(2); }
-        if (el.score) { el.score.textContent = '血量 ' + String(Math.round(S.hp)); }
-        if (el.p) { el.p.textContent = Math.round(pressureAt(t)); }
-        if (el.eps) { el.eps.textContent = Math.round(eps); }
-        if (el.balls) { el.balls.textContent = String(S.balls); }
-        if (el.rt) { el.rt.textContent = S.lastRt === null ? '—' : Math.round(S.lastRt) + ' 毫秒'; }
-        if (el.maxeps) { el.maxeps.textContent = String(Math.round(S.maxEps)); }
+    function paintClock(t) {
+        hudText(el.time, 'time', t.toFixed(2));
+    }
+
+    function paintMetrics(t, eps) {
+        hudText(el.score, 'score', '血量 ' + String(Math.round(S.hp)));
+        hudText(el.p, 'pressure', String(Math.round(pressureAt(t))));
+        hudText(el.eps, 'eps', String(Math.round(eps)));
+        hudText(el.balls, 'balls', String(S.balls));
+        hudText(el.rt, 'rt', S.lastRt === null ? '—' : Math.round(S.lastRt) + ' 毫秒');
+        hudText(el.maxeps, 'maxeps', String(Math.round(S.maxEps)));
         if (el.bar) {
-            var pct = clamp(S.hp / Math.max(1, S.cfg.hp), 0, 1) * 100;
-            el.bar.style.width = pct.toFixed(1) + '%';
+            var pct = (clamp(S.hp / Math.max(1, S.cfg.hp), 0, 1) * 100).toFixed(1) + '%';
+            if (hudCache.bar !== pct) {
+                hudCache.bar = pct;
+                el.bar.style.width = pct;
+            }
         }
+    }
+
+    function paintHud(t, eps) {
+        paintClock(t);
+        paintMetrics(t, eps);
     }
 
     /* ---------------- hit ---------------- */
@@ -15896,6 +15959,7 @@ const game = new AntiBallsheetGame(
         S.eats.push({ t: t, cost: cost });
         S.lastHitT = t;
         placeBall({ x: S.x, y: S.y });
+        S.lastMetrics = 0;
         boop();
     }
 
@@ -15930,10 +15994,17 @@ const game = new AntiBallsheetGame(
         if (S.started) {
             S.hp -= pressureAt(t) * dt;
         }
-        var eps = epsAt(t);
-        if (eps > S.maxEps) { S.maxEps = eps; }
-        paintHud(t, eps);
-        paintBall();
+        /* the 2-decimal clock changes at 100 Hz; only write it when the
+           string changes, so a 280 Hz panel does not repaint it needlessly */
+        paintClock(t);
+        /* pressure / EPS / HP bar / ball colour need far less than 280 Hz */
+        if (!S.lastMetrics || now - S.lastMetrics >= HUD_METRICS_MS) {
+            S.lastMetrics = now;
+            var eps = epsAt(t);
+            if (eps > S.maxEps) { S.maxEps = eps; }
+            paintMetrics(t, eps);
+            paintBallColor(t, eps);
+        }
         if (S.started && S.hp < 0) { finish(); return; }
         S.raf = requestAnimationFrame(tick);
     }
@@ -16013,6 +16084,12 @@ const game = new AntiBallsheetGame(
         S.t0 = 0;
         S.pausedAt = 0;
         S.lastFrame = performance.now();
+        S.lastMetrics = 0;
+        hudCache = {};
+        ballCache.pos = '';
+        ballCache.bg = '';
+        ballCache.field = '';
+        ballCache.shadow = '';
         S.onFinish = onFinish || null;
         S.colors = colorState(readColorCfg());
         S.feel = readFeel();
@@ -16051,6 +16128,7 @@ const game = new AntiBallsheetGame(
         var delta = performance.now() - S.pausedAt;
         if (S.started) { S.t0 += delta; }
         S.lastFrame = performance.now();
+        S.lastMetrics = 0;
         S.paused = false;
         S.raf = requestAnimationFrame(tick);
         return true;
@@ -18432,7 +18510,6 @@ const game = new AntiBallsheetGame(
         omsMode: 'speed'
     };
 
-    var rafId = null;
     var resChart = null;
     var statsChart = null;
     var actx = null;
@@ -20224,24 +20301,36 @@ const game = new AntiBallsheetGame(
         return v || '—';
     }
 
+    var bhaCache = Object.create(null);
+    var bhaBarW = '';
+    var bhaOverW = '';
+
+    function bhaSet(id, value) {
+        var text = String(value);
+        if (bhaCache[id] === text) { return; }
+        bhaCache[id] = text;
+        var node = document.getElementById(id);
+        if (node) { node.textContent = text; }
+    }
+
     function syncBallHudA() {
         var box = $('#ball-hud-a');
         if (!box || !hud.classList.contains('is-ball-hud')) { return; }
         var isBs = st.game === 'bs';
         var time = bhaText('timer');
-        $('#bha-time').textContent = time === '—' ? '0.00' : time;
-        $('#bha-sub').textContent = isBs ? 'BIGBALLS' : T('速通', 'Speedrun');
-        $('#bha-tag').textContent = isBs ? 'BIGBALLS' : T('速通', 'Speedrun');
+        bhaSet('bha-time', time === '—' ? '0.00' : time);
+        bhaSet('bha-sub', isBs ? 'BIGBALLS' : T('速通', 'Speedrun'));
+        bhaSet('bha-tag', isBs ? 'BIGBALLS' : T('速通', 'Speedrun'));
         box.classList.toggle('is-simple', !isBs);
 
         var pb = bhaText('hud-pb');
         pb = pb.replace(/^最好\s*/, 'PB ').replace(/\s*秒$/, 's');
-        $('#bha-pb').textContent = pb;
+        bhaSet('bha-pb', pb);
 
         var raw = bhaText('balls-left');
         var metric = raw, suffix = '', maxHp = 100, hpNow = null, over = 0;
         if (isBs) {
-            $('#bha-metric-label').textContent = T('血量', 'HP');
+            bhaSet('bha-metric-label', T('血量', 'HP'));
             metric = raw.replace(/^血量\s*/, '');
             try {
                 var cfg = window.BallSheet && window.BallSheet.settings ? window.BallSheet.settings() : null;
@@ -20251,30 +20340,32 @@ const game = new AntiBallsheetGame(
             if (isFinite(hpNow) && hpNow > maxHp) { over = hpNow - maxHp; }
             suffix = '/' + Math.round(maxHp);
         } else {
-            $('#bha-metric-label').textContent = T('球数', 'Balls');
+            bhaSet('bha-metric-label', T('球数', 'Balls'));
         }
-        $('#bha-metric').textContent = metric || '—';
-        $('#bha-metric-suffix').textContent = suffix;
+        bhaSet('bha-metric', metric || '—');
+        bhaSet('bha-metric-suffix', suffix);
 
         var overBar = $('#bha-over'), overFill = $('#bha-over-fill');
         if (overBar) {
             var hasOver = over > 0.5;
             overBar.classList.toggle('is-on', hasOver);
             if (overFill) {
-                overFill.style.width = hasOver
+                var overW = hasOver
                     ? Math.max(8, Math.min(100, over / Math.max(1, maxHp) * 100)).toFixed(1) + '%'
                     : '0%';
+                if (bhaOverW !== overW) { bhaOverW = overW; overFill.style.width = overW; }
             }
         }
 
-        $('#bha-p').textContent = bhaText('bs-p');
-        $('#bha-eps').textContent = bhaText('bs-eps');
-        $('#bha-balls').textContent = bhaText('bs-balls');
-        $('#bha-rt').textContent = bhaText('bs-rt').replace(/\s*毫秒$/, ' ms');
-        $('#bha-maxeps').textContent = bhaText('bs-maxeps');
+        bhaSet('bha-p', bhaText('bs-p'));
+        bhaSet('bha-eps', bhaText('bs-eps'));
+        bhaSet('bha-balls', bhaText('bs-balls'));
+        bhaSet('bha-rt', bhaText('bs-rt').replace(/\s*毫秒$/, ' ms'));
+        bhaSet('bha-maxeps', bhaText('bs-maxeps'));
 
         var fill = $('#hud-bar-fill');
-        $('#bha-bar-fill').style.width = fill && fill.style.width ? fill.style.width : '0%';
+        var fillW = fill && fill.style.width ? fill.style.width : '0%';
+        if (bhaBarW !== fillW) { bhaBarW = fillW; $('#bha-bar-fill').style.width = fillW; }
     }
 
     /* Schulte uses the same bottom-left card grammar as BALLSHEET. The
@@ -20380,16 +20471,20 @@ const game = new AntiBallsheetGame(
         $('#hud-bar-fill').style.width = '0%';
     }
 
-    function hudLoop() {
-        if (!st.playing) { rafId = null; return; }
+    var hudBarPct = '';
+
+    function paintHudBar() {
         var total = game.ballToCatch || 1;
         var left = typeof game.ballsLeft === 'number' ? game.ballsLeft : total;
-        var done = Math.max(0, Math.min(total, total - left));
-        $('#hud-bar-fill').style.width = (done / total * 100).toFixed(1) + '%';
-        rafId = requestAnimationFrame(hudLoop);
+        var pct = (Math.max(0, Math.min(total, total - left)) / total * 100).toFixed(1) + '%';
+        if (hudBarPct === pct) { return; }
+        hudBarPct = pct;
+        $('#hud-bar-fill').style.width = pct;
     }
-    function startHudLoop() { if (rafId === null) { rafId = requestAnimationFrame(hudLoop); } }
-    function stopHudLoop() { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } }
+
+    /* catches are discrete: no need to poll the bar on every animation frame */
+    function startHudLoop() { hudBarPct = ''; paintHudBar(); }
+    function stopHudLoop() { hudBarPct = ''; }
 
     /* ============================================================
        run lifecycle
@@ -22576,6 +22671,9 @@ const game = new AntiBallsheetGame(
             return p;
         };
 
+        var lastTimerText = '';
+        var lastDisplayPaint = 0;
+        var DISPLAY_MS = 16;
         var origStart = game.startGame.bind(game);
         game.startGame = function () {
             closeOverlays();
@@ -22594,6 +22692,8 @@ const game = new AntiBallsheetGame(
             game.lastHitTime = null;
             game.currentPositionIndex = 0;
             game.ballsLeft = game.ballToCatch;
+            lastTimerText = '';
+            lastDisplayPaint = 0;
             game.updateDisplay();
             var bx = (game.fieldSize - game.ball.clientWidth) / 2;
             var by = (game.fieldSize - game.ball.clientHeight) / 2;
@@ -22623,11 +22723,21 @@ const game = new AntiBallsheetGame(
 
         game.updateTimer = function () {
             var elapsed = (performance.now() - this.startTime) / 1000;
-            this.timerDisplay.textContent = elapsed.toFixed(2);
+            var text = elapsed.toFixed(2);
+            if (lastTimerText === text) { return; }
+            lastTimerText = text;
+            this.timerDisplay.textContent = text;
         };
 
         game.updateDisplay = function () {
+            /* the engine asks for a repaint every frame so the draining hp
+               readout stays current. 60 Hz is visually identical at 280 Hz
+               and avoids a DOM write plus a style recalc on every frame. */
+            var now = performance.now();
+            if (now - lastDisplayPaint < DISPLAY_MS) { return; }
+            lastDisplayPaint = now;
             this.ballsLeftDisplay.textContent = this.ballsLeft + ' / ' + this.ballToCatch;
+            paintHudBar();
         };
 
         game.showResults = function () { finishRun(); };
