@@ -5117,6 +5117,12 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
     flex-wrap: wrap;
 }
 
+/* hex rules own the board geometry: hide the square size picker */
+#st-rules.is-hex #st-size-cap,
+#st-rules.is-hex #st-sizes {
+    display: none;
+}
+
 .st-chip {
     flex: 1 1 0;
     min-width: 62px;
@@ -5288,6 +5294,30 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
     height: 100%;
     overflow: visible;
     touch-action: manipulation;
+}
+
+/* Hex fixation board: a 3-ring honeycomb with a deliberately empty centre */
+.st-hex-fix {
+    pointer-events: none;
+}
+
+.st-hex-fix-ring {
+    fill: none;
+    stroke: rgba(216, 255, 90, .26);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+}
+
+.st-hex-fix-cross {
+    stroke: #d8ff5a;
+    stroke-width: 1.5;
+    opacity: .82;
+    vector-effect: non-scaling-stroke;
+}
+
+.st-hex-fix-dot {
+    fill: #f2ffcf;
+    opacity: .95;
 }
 
 .st-irregular .st-poly {
@@ -13155,27 +13185,27 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                                 <div class="bs-head">
                                     <div>
                                         <h3>舒尔特 <em>方格</em></h3>
-                                        <p>第三套玩法 · 顺序点击 1 → N² · 独立记录</p>
+                                        <p>第三套玩法 · 顺序点击 1 → 当前盘面格数 · 独立记录</p>
                                     </div>
                                     <span class="pill">注意力 + 搜索</span>
                                 </div>
                                 <div class="bs-set st-set">
-                                    <p class="st-cap">尺寸</p>
+                                    <p class="st-cap" id="st-size-cap">尺寸</p>
                                     <div class="st-chips" id="st-sizes"></div>
                                     <p class="st-cap st-type-cap">类型</p>
                                     <div class="st-types" id="st-types"></div>
                                     <p class="st-cap">倒计时</p>
                                     <div class="st-cd-line">
-                                        <input id="st-cd" type="number" min="0" max="60000" step="1" value="1500"
+                                        <input id="st-cd" type="number" min="-1" max="60000" step="1" value="1500"
                                             inputmode="numeric" aria-label="倒计时毫秒">
                                         <span class="st-cd-unit">ms</span>
-                                        <span class="st-cd-note">0 = 关闭 · 最大 60000</span>
+                                        <span class="st-cd-note">-1 = 首点开始 · 0 = 关闭 · 最大 60000</span>
                                     </div>
                                     <div class="st-chips st-cd-presets" id="st-cds"></div>
                                     <p class="st-summary" id="st-summary">顺序 · 5 × 5</p>
                                 </div>
                                 <p class="bs-foot">盘面恒为 <b>425 px</b>，所有规则共用同一块场地。从 <b>顺序</b> 开始：按顺序点，
-                                    点错只记<b>错误次数</b>、不罚时。计时从第一次点对开始，点完最后一格结束。选择 <b>不规则</b> 会切到 7 × 7 的圆形不规则盘面；<b>追三 / 盲点 / 手电 / 算数</b> 是额外挑战规则。</p>
+                                    点错只记<b>错误次数</b>、不罚时。倒计时选 <b>首点开始</b> 时，点击第一个正确数字才开始计时；有倒计时时从倒计时结束开始；点完最后一格结束。选择 <b>不规则</b> 会切到 7 × 7 的圆形不规则盘面；<b>六边形</b> 三种规则固定 3 环 36 格，中心留空，盯住中心十字、用余光搜索；<b>追三 / 盲点 / 手电 / 算数</b> 是额外挑战规则。</p>
                             </div>
                             <div class="bs-rules rt-rules" id="rt-rules" data-modecard="rt">
                                 <div class="bs-head">
@@ -16255,14 +16285,23 @@ const game = new AntiBallsheetGame(
         { k: 'frenzy', n: 'Frenzy', d: '只亮接下来 3 个目标，点对一个补一个', de: 'Only the next 3 targets are visible' , cn: '追三' },
         { k: 'blind', n: 'Blind', d: '第一次点对后隐藏全部数字，靠记忆继续点', de: 'All numbers hide after the first correct tap' , cn: '盲点' },
         { k: 'flashlight', n: 'Flashlight', d: '指针周围照亮盘面，其余数字变暗', de: 'A light circle follows the pointer; the rest fades' , cn: '手电' },
-        { k: 'math', n: 'Math', d: '负数、分数和常数按数值大小升序点击', de: 'Negatives, fractions and constants in ascending value' , cn: '算数' }
+        { k: 'math', n: 'Math', d: '负数、分数和常数按数值大小升序点击', de: 'Negatives, fractions and constants in ascending value' , cn: '算数' },
+        { k: 'hexlight', n: 'Hex Focus', d: '3 环 36 格，中心留空；盯住中心十字，用余光按 1 → 36 顺序点击', de: '3 rings, 36 cells, empty centre; fix your eyes on the cross and tap 1 → 36 with peripheral vision' , cn: '六边形 · 顺序' },
+        { k: 'hexclassic', n: 'Hex Classic', d: '同一块六边形盘面；点中的格子留下，不提示下一个数字', de: 'Same hex board; hit cells stay and no next-number hint' , cn: '六边形 · 经典' },
+        { k: 'hexrev', n: 'Hex Reverse', d: '六边形盘面倒序从 36 点到 1，中心同样留空', de: 'Hex board, count down from 36 to 1; the centre stays empty' , cn: '六边形 · 逆序' }
     ];
 
+    var HEX_RINGS = 3;
+    var HEX_CELLS = 36;
+    function isHexType(type) { return type === 'hexlight' || type === 'hexclassic' || type === 'hexrev'; }
+    function cellsOfType(type, size) { return isHexType(type) ? HEX_CELLS : size * size; }
+    function gridLabel(type, size) { return isHexType(type) ? T('3 环', '3 rings') : size + ' × ' + size; }
+
     var DEFAULTS = { size: 5, type: 'light', cdMs: 1500, lr: false, spin: false, trail: false };
-    var CD_MIN = 0;
+    var CD_MIN = -1;
     var CD_MAX = 60000;
     var CD_DEFAULT = 1500;
-    var CD_PRESETS = [0, 800, 1500, 3000];
+    var CD_PRESETS = [-1, 0, 800, 1500, 3000];
     var PALETTE = ['#111111', '#0f4f9e', '#0b7a4b', '#8a3ffc', '#a34700', '#b0216b'];
 
     var S = {
@@ -16611,6 +16650,113 @@ const game = new AntiBallsheetGame(
         grid.appendChild(svg);
     }
 
+    function hexBoard(grid, placed) {
+        var NS = 'http://www.w3.org/2000/svg';
+        var W = TABLE, C = W / 2, R = HEX_RINGS;
+        var unit = 34.5;             /* centre-to-centre hex pitch */
+        var CR = unit * 0.93;        /* polygon circumradius, leaves a seam */
+        var i, j, k;
+
+        /* axial coordinates, rings 1..R; the centre cell is deliberately empty */
+        var coords = [];
+        for (i = -R; i <= R; i++) {
+            for (j = -R; j <= R; j++) {
+                var kk = -i - j;
+                var ring = Math.max(Math.abs(i), Math.abs(j), Math.abs(kk));
+                if (ring >= 1 && ring <= R) { coords.push({ q: i, r: j, ring: ring }); }
+            }
+        }
+        coords.sort(function (a, b) {
+            if (a.ring !== b.ring) { return a.ring - b.ring; }
+            return Math.atan2(a.r, a.q) - Math.atan2(b.r, b.q);
+        });
+
+        /* the first target begins on the inner ring (ascending) or the outer
+           ring (reverse), so the run ramps away from the fixation point */
+        var anchor = S.type === 'hexrev' ? '36' : '1';
+        var anchorAt = S.type === 'hexrev' ? coords.length - 1 : 0;
+        var found = placed.indexOf(anchor);
+        if (found >= 0 && found !== anchorAt) {
+            var swap = placed[anchorAt];
+            placed[anchorAt] = placed[found];
+            placed[found] = swap;
+        }
+
+        var svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + W);
+        svg.setAttribute('class', 'st-irregular st-hex');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', T('六边形中心注视舒尔特方格', 'Hex fixation Schulte board'));
+
+        var defs = document.createElementNS(NS, 'defs');
+        defs.innerHTML =
+            '<linearGradient id="stRaiseGrad" x1="0" y1="0" x2=".85" y2="1">' +
+                '<stop offset="0" stop-color="#fdf9ee"/><stop offset="1" stop-color="#ddd3c0"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="stPressGrad" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0" stop-color="#bdb3a2"/><stop offset=".5" stop-color="#e5ddcf"/><stop offset="1" stop-color="#fff9ed"/>' +
+            '</linearGradient>';
+        svg.appendChild(defs);
+
+        var fs = 22;
+        for (i = 0; i < coords.length && i < placed.length; i++) {
+            var q = coords[i].q, r = coords[i].r;
+            var cx = C + Math.sqrt(3) * unit * (q + r / 2);
+            var cy = C + 1.5 * unit * r;
+
+            var g = document.createElementNS(NS, 'g');
+            g.setAttribute('class', 'st-cell st-poly');
+            g.setAttribute('data-tok', placed[i]);
+            g.setAttribute('data-ring', String(coords[i].ring));
+            if (S.lr) {
+                var reqBtn = Math.random() < 0.5 ? 0 : 2;
+                g.setAttribute('data-btn', String(reqBtn));
+                g.classList.add(reqBtn === 2 ? 'is-right' : 'is-left');
+            }
+
+            var pts = [];
+            for (k = 0; k < 6; k++) {
+                var ang = Math.PI / 6 + k * Math.PI / 3;
+                pts.push((cx + CR * Math.cos(ang)).toFixed(1) + ',' + (cy + CR * Math.sin(ang)).toFixed(1));
+            }
+            var shape = document.createElementNS(NS, 'polygon');
+            shape.setAttribute('points', pts.join(' '));
+            g.appendChild(shape);
+
+            var tx = document.createElementNS(NS, 'text');
+            tx.setAttribute('x', cx.toFixed(1));
+            tx.setAttribute('y', (cy + fs * 0.36).toFixed(1));
+            tx.setAttribute('font-size', String(fs));
+            tx.textContent = placed[i];
+            g.appendChild(tx);
+
+            svg.appendChild(g);
+            S.cells.push(g);
+        }
+
+        /* central fixation mark — the centre is never a target */
+        var fix = document.createElementNS(NS, 'g');
+        fix.setAttribute('class', 'st-hex-fix');
+        fix.setAttribute('aria-hidden', 'true');
+        var ring = document.createElementNS(NS, 'circle');
+        ring.setAttribute('cx', C); ring.setAttribute('cy', C);
+        ring.setAttribute('r', (CR * 0.82).toFixed(1));
+        ring.setAttribute('class', 'st-hex-fix-ring');
+        fix.appendChild(ring);
+        var cross = document.createElementNS(NS, 'path');
+        cross.setAttribute('class', 'st-hex-fix-cross');
+        cross.setAttribute('d', 'M' + (C - 15) + ' ' + C + 'H' + (C + 15) + 'M' + C + ' ' + (C - 15) + 'V' + (C + 15));
+        fix.appendChild(cross);
+        var dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('cx', C); dot.setAttribute('cy', C);
+        dot.setAttribute('r', '3.2');
+        dot.setAttribute('class', 'st-hex-fix-dot');
+        fix.appendChild(dot);
+        svg.appendChild(fix);
+
+        grid.appendChild(svg);
+    }
+
     function mathLabels(size) {
         var N = size * size;
         var pool = [[0, '0']];
@@ -16654,13 +16800,15 @@ const game = new AntiBallsheetGame(
         var gap = Math.max(2, Math.round(TABLE / (size + GAP_RATIO * (size - 1)) * GAP_RATIO));
         var cell = (TABLE - gap * (size - 1)) / size;
         var cellPx = cell.toFixed(2) + 'px';
-        var N = size * size;
+        var hex = isHexType(type);
+        var N = hex ? HEX_CELLS : size * size;
         var irregular = type === 'irregular';
+        var poly = irregular || hex;
 
         var grid = document.createElement('div');
-        grid.className = 'st-grid' + (type === 'colors' ? ' is-colors' : '') + (irregular ? ' is-irregular' : '');
+        grid.className = 'st-grid' + (type === 'colors' ? ' is-colors' : '') + (poly ? ' is-irregular' : '') + (hex ? ' is-hex' : '');
         grid.id = 'st-grid';
-        if (!irregular) {
+        if (!poly) {
             grid.style.gridTemplateColumns = 'repeat(' + size + ', ' + cellPx + ')';
             grid.style.gap = gap + 'px';
         }
@@ -16668,7 +16816,10 @@ const game = new AntiBallsheetGame(
         /* labels shown on the cells + the order they must be tapped in */
         var labels = [], seq = [];
         var i;
-        if (type === 'letters') {
+        if (hex) {
+            for (i = 1; i <= N; i++) { labels.push(String(i)); }
+            seq = type === 'hexrev' ? labels.slice().reverse() : labels.slice();
+        } else if (type === 'letters') {
             for (i = 1; i <= N; i++) { labels.push(letters(i)); }
             seq = labels.slice();
         } else if (type === 'math') {
@@ -16695,7 +16846,9 @@ const game = new AntiBallsheetGame(
         shuffle(placed);
 
         S.cells = [];
-        if (irregular) {
+        if (hex) {
+            hexBoard(grid, placed);
+        } else if (irregular) {
             irregularBoard(grid, placed, size);
         } else {
             for (i = 0; i < placed.length; i++) {
@@ -16884,12 +17037,12 @@ const game = new AntiBallsheetGame(
                 el.next.textContent = tg === null ? '完' : String(tg);
             }
         }
-        if (el.gs) { el.gs.textContent = S.size + ' × ' + S.size; }
+        if (el.gs) { el.gs.textContent = gridLabel(S.type, S.size); }
     }
 
     function markDone(cell) {
         cell.classList.remove('is-mask');
-        var keep = (S.type === 'classic' || S.type === 'revclassic' || S.type === 'memory' ||
+        var keep = (S.type === 'classic' || S.type === 'revclassic' || S.type === 'hexclassic' || S.type === 'memory' ||
             S.type === 'irregular' || S.type === 'frenzy' || S.type === 'blind' || S.type === 'math');
         cell.classList.add(keep ? 'is-keep' : 'is-done');
         if (S.type === 'frenzy') {
@@ -17088,7 +17241,7 @@ const game = new AntiBallsheetGame(
             if (memo) { memo.style.display = 'flex'; memo.textContent = '记 3 秒'; }
             return;
         }
-        if (S.cdMs <= 0) { beginPlay(); return; }
+        if (S.cdMs <= 0) { beginPlay(S.cdMs < 0); return; }
         S.phase = 'count';
         S.lastN = 0;
         S.countEnd = performance.now() + S.cdMs;
@@ -17107,10 +17260,15 @@ const game = new AntiBallsheetGame(
         return String(Math.max(1, Math.ceil(sec)));
     }
 
-    function beginPlay() {
+    function beginPlay(deferClock) {
         S.phase = 'play';
-        S.started = true;
-        S.t0 = performance.now();
+        if (deferClock) {
+            S.started = false;
+            S.t0 = 0;
+        } else {
+            S.started = true;
+            S.t0 = performance.now();
+        }
         var count = $('st-count');
         if (count) { count.style.display = 'none'; }
         if (S.numEl) { S.numEl.textContent = ''; }
@@ -17170,6 +17328,9 @@ const game = new AntiBallsheetGame(
             t: Date.now(),
             size: S.size,
             type: S.type,
+            cells: S.total,
+            layout: isHexType(S.type) ? 'hex' : 'square',
+            rings: isHexType(S.type) ? HEX_RINGS : 0,
             time: Math.round(time * 1000) / 1000,
             errors: S.errors,
             splits: S.splits.map(function (v) { return Math.round(v * 100) / 100; })
@@ -17215,11 +17376,12 @@ const game = new AntiBallsheetGame(
         }
         S.size = cfg.size;
         S.type = cfg.type;
+        if (isHexType(S.type)) { S.size = HEX_RINGS; }
         S.cdMs = normCdMs(cfg.cdMs);
         S.lr = !!cfg.lr;
         S.spin = !!cfg.spin;
         S.trailOn = !!cfg.trail;
-        saveSettings({ size: S.size, type: S.type, cdMs: S.cdMs, lr: S.lr, spin: S.spin, trail: S.trailOn });
+        saveSettings({ size: cfg.size, type: S.type, cdMs: S.cdMs, lr: S.lr, spin: S.spin, trail: S.trailOn });
 
         S.active = true;
         S.paused = false;
@@ -17227,7 +17389,7 @@ const game = new AntiBallsheetGame(
         S.phase = 'ready';
         S.countEnd = 0;
         S.hits = 0;
-        S.total = S.size * S.size;
+        S.total = cellsOfType(S.type, S.size);
         S.errors = 0;
         S.splits = [];
         S.t0 = 0;
@@ -17299,6 +17461,9 @@ const game = new AntiBallsheetGame(
         countdownMin: CD_MIN,
         countdownMax: CD_MAX,
         typeName: function (k) { var t = typeInfo(k); return t ? (EN ? t.n : (t.cn || t.n)) : k; },
+        isHex: isHexType,
+        cells: cellsOfType,
+        gridLabel: gridLabel,
         settings: readSettings,
         saveSettings: saveSettings,
         runs: readRuns,
@@ -18628,7 +18793,7 @@ const game = new AntiBallsheetGame(
             var same = sr.filter(function (r) { return r.size === sl.size && r.type === sl.type; });
             var spb = sch.pb(sl.size, sl.type);
             take({
-                key: 'schulte', ts: runStamp(sl), title: T('舒尔特 ', 'SCHULTE ') + sl.size + '×' + sl.size,
+                key: 'schulte', ts: runStamp(sl), title: T('舒尔特 ', 'SCHULTE ') + stRunGrid(sl),
                 count: same.length, last: sl, pb: spb ? spb.time : null,
                 avgTime: same.length ? same.reduce(function (a, r) { return a + r.time; }, 0) / same.length : null,
                 series: same.map(function (r) { return r.time; })
@@ -18720,7 +18885,7 @@ const game = new AntiBallsheetGame(
             if (sch) {
                 sch.runs().forEach(function (r) {
                     if (r && num(r.time)) {
-                        add(r.t, T('舒尔特 ' + r.size + '×' + r.size, 'Schulte ' + r.size + '×' + r.size), fmt(r.time) + T(' 秒', ' s'));
+                        add(r.t, T('舒尔特 ', 'Schulte ') + stRunGrid(r), fmt(r.time) + T(' 秒', ' s'));
                     }
                 });
             }
@@ -18824,7 +18989,7 @@ const game = new AntiBallsheetGame(
                 var spb = sch.pb(sc.size, sc.type);
                 out.push({
                     key: 'schulte', name: T('舒尔特', 'SCHULTE'),
-                    detail: sc.size + ' × ' + sc.size + ' · ' + sch.typeName(sc.type),
+                    detail: stGrid(sc.type, sc.size) + ' · ' + sch.typeName(sc.type),
                     pb: spb ? fmt(spb.time) + T(' 秒', ' s') : '—',
                     color: '#d8ff5a'
                 });
@@ -19754,7 +19919,7 @@ const game = new AntiBallsheetGame(
         } else if (mode === 'st') {
             stSyncSlider();
             var cfg = sch ? sch.settings() : { size: 5, type: 'Light' };
-            if (meta) { meta.textContent = cfg.size + ' × ' + cfg.size + ' · ' + sch.typeName(cfg.type); }
+            if (meta) { meta.textContent = stGrid(cfg.type, cfg.size) + ' · ' + sch.typeName(cfg.type); }
         } else {
             rtSync();
             var rset = rt ? rt.settings() : { count: 5 };
@@ -19816,11 +19981,33 @@ const game = new AntiBallsheetGame(
         light: 'SEQ', classic: 'CLASSIC', revlight: 'REV', revclassic: 'REV CLASSIC',
         memory: 'MEMORY', reaction: 'REACTION', letters: 'LETTERS', colors: 'COLORS',
         gorbow: 'GORBOW', irregular: 'IRREGULAR', frenzy: 'FRENZY', blind: 'BLIND',
-        flashlight: 'FLASHLIGHT', math: 'MATH'
+        flashlight: 'FLASHLIGHT', math: 'MATH', hexlight: 'HEX · SEQ',
+        hexclassic: 'HEX · CLASSIC', hexrev: 'HEX · REV'
     };
 
-    /* keep the prep picker in sync with the engine's full 14-rule set */
+    /* keep the prep picker in sync with the engine's full rule set */
     var PREP_ST_RULES = (sch && sch.types) ? sch.types : [];
+
+    function stGrid(type, size) {
+        return (sch && sch.gridLabel) ? sch.gridLabel(type, size) : size + ' × ' + size;
+    }
+    function stCells(type, size) {
+        return (sch && sch.cells) ? sch.cells(type, size) : size * size;
+    }
+    function stRunGrid(r) {
+        return stGrid(r && r.type, r && r.size);
+    }
+    function stRunCells(r) {
+        return (r && typeof r.cells === 'number') ? r.cells : stCells(r && r.type, r && r.size);
+    }
+    function stPbSize(type, size) {
+        return (sch && sch.isHex && sch.isHex(type)) ? 3 : size;
+    }
+    function cdShort(ms) {
+        if (ms < 0) { return T('首点开始', 'first tap'); }
+        if (!ms) { return T('关闭', 'off'); }
+        return fmt(ms / 1000, 1) + ' s';
+    }
 
     function prepInfo(mode) {
         if (mode === 'bs') {
@@ -19838,7 +20025,7 @@ const game = new AntiBallsheetGame(
                 kicker: T('MODE 03 / SCHULTE', 'MODE 03 / SCHULTE'),
                 name: T('舒尔特方格', 'Schulte Grid'),
                 desc: T('先选这一局要用的规则；进入本局后，再点场内「开始」才计时。尺寸和倒计时可在准备页齿轮里改。', 'Pick the rule for this run; after entering, press the in-grid Start to begin timing. Size and countdown live in the gear on this page.'),
-                pill: T('14 种规则', '14 RULES'),
+                pill: T((PREP_ST_RULES.length || 17) + ' 种规则', (PREP_ST_RULES.length || 17) + ' RULES'),
                 sub: T('先选规则，再开始', 'Pick a rule, then start'),
                 hint: T('尺寸、倒计时、方格旋转与左右键颜色可在本页右上角齿轮或局内右下角设置里调整。', 'Size, countdown, grid spin and L/R colours live in the gear at the top right of this page or the settings button at the lower right in-run.')
             };
@@ -19885,7 +20072,7 @@ const game = new AntiBallsheetGame(
             }
             if (mode === 'st') {
                 var cfg = sch ? sch.settings() : { size: 5, type: 'light' };
-                var spb = sch ? sch.pb(cfg.size, cfg.type) : null;
+                var spb = sch ? sch.pb(stPbSize(cfg.type, cfg.size), cfg.type) : null;
                 return spb === null ? '—' : fmt(spb.time) + ' s';
             }
             var rpb = rt ? rt.pb() : null;
@@ -19927,13 +20114,14 @@ const game = new AntiBallsheetGame(
                         if (rule.k === 'irregular' && cfg.size !== 7) { patch.size = 7; }
                         sch.saveSettings(patch);
                         prepPaint();
+                        stPaint();
                     });
                     prepRules.appendChild(b);
                 });
             }
             if (prepSummary) {
-                prepSummary.appendChild(prepChip(T('尺寸', 'SIZE'), cfg.size + '×' + cfg.size));
-                prepSummary.appendChild(prepChip(T('倒计时', 'COUNTDOWN'), fmt(cfg.cdMs / 1000, 1) + ' s'));
+                prepSummary.appendChild(prepChip(T('盘面', 'BOARD'), stGrid(cfg.type, cfg.size) + ' · ' + stCells(cfg.type, cfg.size) + T(' 格', ' cells')));
+                prepSummary.appendChild(prepChip(T('倒计时', 'COUNTDOWN'), cdShort(cfg.cdMs)));
                 prepSummary.appendChild(prepChip(T('规则', 'RULE'), sch.typeName(cfg.type)));
             }
         } else {
@@ -19996,7 +20184,7 @@ const game = new AntiBallsheetGame(
             var sc = sch.settings();
             items = [
                 [T('规则', 'RULE'), sch.typeName(sc.type)],
-                [T('盘面', 'GRID'), sc.size + ' × ' + sc.size + ' · ' + (sc.size * sc.size) + T(' 格', ' cells')],
+                [T('盘面', 'GRID'), stGrid(sc.type, sc.size) + ' · ' + stRunCells(sc) + T(' 格', ' cells')],
                 [T('倒计时', 'COUNTDOWN'), sc.cdMs ? fmt(sc.cdMs / 1000, 1) + ' s' : T('关', 'Off')]
             ];
         } else if (mode === 'bs' && bs) {
@@ -20617,12 +20805,12 @@ const game = new AntiBallsheetGame(
             var info = sch.types.filter(function (t) { return t.k === type; })[0];
             tip.textContent = info ? (EN ? info.de : info.d) : '';
         }
-        var pb = sch.pb(size, type);
+        var pb = sch.pb(stPbSize(type, size), type);
         $('#hud-pb').textContent = pb === null ? '最好 —' : '最好 ' + fmt(pb.time) + ' 秒';
         $('#hud-bar-fill').style.width = '0%';
         var stTimer = $('#timer'), stCount = $('#balls-left');
         if (stTimer) { stTimer.textContent = '0.00'; stTimer.style.display = ''; }
-        if (stCount) { stCount.textContent = '0 / ' + (size * size); stCount.style.display = ''; }
+        if (stCount) { stCount.textContent = '0 / ' + stCells(type, size); stCount.style.display = ''; }
         var rtRound = $('#rt-hud-round'), rtAvg = $('#rt-hud-avg');
         if (rtRound) { rtRound.style.display = 'none'; }
         if (rtAvg) { rtAvg.style.display = 'none'; }
@@ -21081,19 +21269,20 @@ const game = new AntiBallsheetGame(
         var run = data.run;
         var prev = data.prevPb;
         var isPB = prev === null || run.time < prev.time;
-        var cellsTotal = run.size * run.size;
+        var isHexRun = run.layout === 'hex' || (sch.isHex && sch.isHex(run.type));
+        var cellsTotal = stRunCells(run);
 
         var tag = $('#res-tag');
         tag.textContent = isPB ? '新的个人最好' : '本局完成';
         tag.classList.toggle('gold', isPB);
-        setResMode(T('舒尔特 · ' + sch.typeName(run.type), 'Schulte · ' + sch.typeName(run.type)), run.size + ' × ' + run.size + ' · ' + cellsTotal + ' 格');
+        setResMode(T('舒尔特 · ' + sch.typeName(run.type), 'Schulte · ' + sch.typeName(run.type)), stRunGrid(run) + ' · ' + cellsTotal + ' 格');
         setResUnit(T('秒', 's'));
         $('#res-time').textContent = fmt(run.time);
 
         var delta = $('#res-delta');
         delta.classList.remove('fast', 'slow');
         if (prev === null) {
-            delta.textContent = '这个尺寸的第一局';
+            delta.textContent = isHexRun ? '这个六边形盘面的第一局' : '这个尺寸的第一局';
         } else if (isPB) {
             delta.textContent = '比最好快 ' + fmt(Math.abs(data.delta)) + ' 秒（最好 ' + fmt(prev.time) + ' 秒）';
             delta.classList.add('fast');
@@ -21105,10 +21294,10 @@ const game = new AntiBallsheetGame(
         var cells = [
             ['错误次数', String(run.errors)],
             ['每格均时', fmt(run.time / cellsTotal, 3) + ' 秒'],
-            ['方格', run.size + ' × ' + run.size],
+            [T('盘面', 'Board'), stRunGrid(run)],
             ['总格数', String(cellsTotal)],
             ['累计局数', String(data.runs.length)],
-            ['本尺寸最好', fmt(data.pb.time) + ' 秒']
+            [isHexRun ? '本规则最好' : '本尺寸最好', fmt(data.pb.time) + ' 秒']
         ];
         $('#res-grid').innerHTML = cells.map(function (c) {
             return '<div class="res-cell"><div class="l">' + c[0] + '</div><div class="v">' + c[1] + '</div></div>';
@@ -21318,8 +21507,8 @@ const game = new AntiBallsheetGame(
             var p = sch.pb(r.size, r.type);
             out.push({
                 key: 'schulte', cat: '__ST__', ts: runStamp(r),
-                label: T('舒尔特 ', 'SCHULTE ') + r.size + '×' + r.size,
-                detail: r.size + '×' + r.size + ' · ' + sch.typeName(r.type) +
+                label: T('舒尔特 ', 'SCHULTE ') + stRunGrid(r),
+                detail: stRunGrid(r) + ' · ' + sch.typeName(r.type) +
                     (p ? ' · ' + feedDiff(r.time - p.time, 2) : ''),
                 score: fmt(r.time), unit: T('秒', 's'), decimals: 2,
                 pbText: 'PB ' + (p ? fmt(p.time) + T('秒', 's') : '—')
@@ -21565,13 +21754,13 @@ const game = new AntiBallsheetGame(
 
         var rows = runs.slice().reverse().map(function (r, i) {
             var idx = runs.length - i;
-            var cells2 = r.size * r.size;
-            return '<tr data-ts="' + runStamp(r) + '"><td>' + idx + '</td><td>' + fmtWhen(r.t) + '</td><td>' + r.size + ' × ' + r.size +
+            var cells2 = stRunCells(r);
+            return '<tr data-ts="' + runStamp(r) + '"><td>' + idx + '</td><td>' + fmtWhen(r.t) + '</td><td>' + stRunGrid(r) +
                 '</td><td>' + sch.typeName(r.type) + '</td><td>' + fmt(r.time) + '</td><td>' + String(r.errors) +
                 '</td><td>' + fmt(r.time / cells2, 3) + '</td></tr>';
         }).join('');
         $('#stats-runs').innerHTML = runs.length ?
-            '<table class="runs-table"><thead><tr><th>#</th><th>时间</th><th>方格</th><th>规则</th><th>用时</th><th>错误</th><th>每格均时</th></tr></thead><tbody>' + rows + '</tbody></table>' : '';
+            '<table class="runs-table"><thead><tr><th>#</th><th>时间</th><th>盘面</th><th>规则</th><th>用时</th><th>错误</th><th>每格均时</th></tr></thead><tbody>' + rows + '</tbody></table>' : '';
     }
 
     function drawStChart(runs) {
@@ -21612,7 +21801,7 @@ const game = new AntiBallsheetGame(
                         callbacks: {
                             title: function (items) {
                                 var r = runs[items[0].dataIndex];
-                                return r ? fmtWhen(r.t) + ' · ' + r.size + ' × ' + r.size : '';
+                                return r ? fmtWhen(r.t) + ' · ' + stRunGrid(r) : '';
                             },
                             label: function (item) {
                                 var r = runs[item.dataIndex];
@@ -22079,6 +22268,9 @@ const game = new AntiBallsheetGame(
         if (!sch) { return; }
         var cfg = sch.settings();
         var sizes = sch.sizes, types = sch.types;
+        var hex = sch.isHex(cfg.type);
+        var rules = $('#st-rules');
+        if (rules) { rules.classList.toggle('is-hex', hex); }
         var boxS = $('#st-sizes'), boxT = $('#st-types'), boxC = $('#st-cds');
         if (boxS && !boxS.childNodes.length) {
             sizes.forEach(function (n) {
@@ -22116,12 +22308,12 @@ const game = new AntiBallsheetGame(
             });
         }
         if (boxC && !boxC.childNodes.length) {
-            (sch.countdownPresets || [0, 800, 1500, 3000]).forEach(function (ms) {
+            (sch.countdownPresets || [-1, 0, 800, 1500, 3000]).forEach(function (ms) {
                 var b = doc.createElement('button');
                 b.type = 'button';
                 b.className = 'st-chip';
                 b.setAttribute('data-cd', String(ms));
-                b.textContent = ms === 0 ? T('关闭', 'Off') : (ms / 1000) + ' s';
+                b.textContent = ms < 0 ? T('首点开始', 'First tap') : (ms === 0 ? T('关闭', 'Off') : (ms / 1000) + ' s');
                 bindTap(b, function () {
                     sch.saveSettings({ cdMs: ms });
                     stPaint();
@@ -22143,13 +22335,15 @@ const game = new AntiBallsheetGame(
         }
         var sum = $('#st-summary');
         if (sum) {
-            var cdText = cfg.cdMs ? cfg.cdMs + ' ms' : T('关', 'Off');
-            sum.textContent = sch.typeName(cfg.type) + ' · ' + cfg.size + ' × ' + cfg.size + ' · ' +
-                (cfg.size * cfg.size) + T(' 格 · 倒计时 ', ' cells · Countdown ') + cdText;
+            var clockText = cfg.cdMs < 0
+                ? T(' 格 · 首点开始（无倒计时）', ' cells · First tap (no countdown)')
+                : T(' 格 · 倒计时 ', ' cells · Countdown ') + cdShort(cfg.cdMs);
+            sum.textContent = sch.typeName(cfg.type) + ' · ' + sch.gridLabel(cfg.type, cfg.size) + ' · ' +
+                sch.cells(cfg.type, cfg.size) + clockText;
         }
         if (st.setMode === 'st') {
             var meta = $('#mode-meta');
-            if (meta) { meta.textContent = cfg.size + ' × ' + cfg.size + ' · ' + sch.typeName(cfg.type); }
+            if (meta) { meta.textContent = sch.gridLabel(cfg.type, cfg.size) + ' · ' + sch.typeName(cfg.type); }
         }
     }
 
