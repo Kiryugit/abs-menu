@@ -12874,6 +12874,205 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
         transition-duration: .01ms !important;
     }
 }
+
+/* ============================================================
+   theme picker · 主题选择区
+   ============================================================ */
+.theme-pick {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+}
+.theme-pick .bs-head { margin-bottom: 12px; }
+.theme-pick .bs-head h3 { font-size: 13px; letter-spacing: .1em; }
+.theme-pick .bs-head p { font-size: 10px; color: var(--dim); margin-top: 3px; }
+.theme-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    gap: 8px;
+}
+.theme-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--panel-2);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .16s, background .16s, transform .16s;
+}
+.theme-chip:hover { border-color: var(--line-strong); background: var(--panel); }
+.theme-chip:active { transform: translateY(1px); }
+.theme-chip.is-on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+.tc-swatch {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 24px;
+    height: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    overflow: hidden;
+}
+.tc-swatch b { flex: 1 1 0; display: block; }
+
+/* 浅色主题下 Hero 标题改用未压暗的原始强调色，保证对比度 */
+.logo-rest {
+    background: linear-gradient(94deg,
+        var(--accent-raw, var(--accent)) 0%,
+        var(--target-raw, var(--target)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.theme-light .mi-hint { color: color-mix(in srgb, var(--ink) 62%, transparent); }
+
+/* 浅色主题对比度补丁：固定深色底上的元素不能跟随压暗后的 --accent / --dim */
+.theme-light .hud-home {
+    color: color-mix(in srgb, var(--bg) 94%, transparent);
+    background: rgba(11, 16, 19, .66);
+    border-color: color-mix(in srgb, var(--bg) 28%, transparent);
+}
+.theme-light .hud-home:hover,
+.theme-light .hud-home:focus-visible {
+    color: #fff;
+    background: rgba(11, 16, 19, .84);
+    border-color: var(--accent-raw, var(--accent));
+}
+.theme-light .btn.primary,
+.theme-light .pause-list .btn.primary {
+    color: var(--bg);
+}
+.theme-light .rt-wrap.phase-idle .rt-big {
+    color: color-mix(in srgb, var(--accent-raw, var(--accent)) 68%, #fff);
+}
+
+/* ===== 浅色主题全面适配：模式色文字、固定深底、偏淡文字、主按钮 ===== */
+
+/* 1) 模式色作文字时改用压暗版（原 --sq/--ma/--side-accent 等保持亮色供背景使用） */
+.theme-light .sq-pb b,
+.theme-light .side-qrow .sq-name,
+.theme-light .side-title em,
+.theme-light .hm-chip .hm-name,
+.theme-light .card-current .card-mode,
+.theme-light .pick-card .pick-kicker,
+.theme-light .pick-card .pick-chip,
+.theme-light .pick-card .pick-prefix,
+.theme-light .pick-card .pick-meta span i,
+.theme-light .pick-index,
+.theme-light .prep-kicker,
+.theme-light .prep-mode-open,
+.theme-light .prep-rule em,
+.theme-light #prep-pill,
+.theme-light .st-chip.is-on,
+.theme-light .rt-rules .st-chip.is-on,
+.theme-light .st-hud-a #timer,
+.theme-light .st-hud-a .bha-time b,
+.theme-light .st-hud-a .bha-mode em,
+.theme-light .sens-swap,
+.theme-light .sens-official {
+    color-mix: normal;
+    color: color-mix(in srgb,
+        var(--ma, var(--sq, var(--side-accent, var(--hm-accent, var(--accent))))) 52%,
+        var(--ink));
+}
+.theme-light .side-qrow[data-mode="speed"] .sq-pb b,
+.theme-light .side-qrow[data-mode="speed"] .sq-name { color: var(--mode-speed-ink); }
+.theme-light .side-qrow[data-mode="bigball"] .sq-pb b,
+.theme-light .side-qrow[data-mode="bigball"] .sq-name { color: var(--mode-bigball-ink); }
+.theme-light .side-qrow[data-mode="schulte"] .sq-pb b,
+.theme-light .side-qrow[data-mode="schulte"] .sq-name { color: var(--mode-schulte-ink); }
+.theme-light .side-qrow[data-mode="reaction"] .sq-pb b,
+.theme-light .side-qrow[data-mode="reaction"] .sq-name { color: var(--mode-reaction-ink); }
+.theme-light .card-current[data-mode="speed"] .side-title em,
+.theme-light .card-current[data-mode="speed"] .card-mode { color: var(--mode-speed-ink); }
+.theme-light .card-current[data-mode="bigball"] .side-title em,
+.theme-light .card-current[data-mode="bigball"] .card-mode { color: var(--mode-bigball-ink); }
+.theme-light .card-current[data-mode="schulte"] .side-title em,
+.theme-light .card-current[data-mode="schulte"] .card-mode { color: var(--mode-schulte-ink); }
+.theme-light .card-current[data-mode="reaction"] .side-title em,
+.theme-light .card-current[data-mode="reaction"] .card-mode { color: var(--mode-reaction-ink); }
+.theme-light #prep-screen[data-mode="bs"] .prep-kicker,
+.theme-light #prep-screen[data-mode="bs"] .prep-mode-open,
+.theme-light #prep-screen[data-mode="bs"] .prep-rule em,
+.theme-light #prep-screen[data-mode="bs"] #prep-pill,
+.theme-light #ov-mode-settings[data-mode="bs"] .st-chip.is-on { color: var(--mode-bigball-ink); }
+.theme-light #prep-screen[data-mode="st"] .prep-kicker,
+.theme-light #prep-screen[data-mode="st"] .prep-mode-open,
+.theme-light #prep-screen[data-mode="st"] .prep-rule em,
+.theme-light #prep-screen[data-mode="st"] #prep-pill,
+.theme-light #ov-mode-settings[data-mode="st"] .st-chip.is-on { color: var(--mode-schulte-ink); }
+.theme-light #prep-screen[data-mode="rt"] .prep-kicker,
+.theme-light #prep-screen[data-mode="rt"] .prep-mode-open,
+.theme-light #prep-screen[data-mode="rt"] #prep-pill,
+.theme-light #ov-mode-settings[data-mode="rt"] .st-chip.is-on { color: var(--mode-reaction-ink); }
+.theme-light .hm-chip.hm-mode .hm-name { color: color-mix(in srgb, var(--accent) 52%, var(--ink)); }
+.theme-light .pick-big .pick-index,
+.theme-light .pick-big .pick-kicker,
+.theme-light .pick-big .pick-chip,
+.theme-light .pick-big .pick-prefix,
+.theme-light .pick-big .pick-meta span i { color: color-mix(in srgb, var(--target) 52%, var(--ink)); }
+.theme-light body.st-skin .st-hud-a #timer,
+.theme-light body.st-skin .st-hud-a .bha-time b,
+.theme-light body.st-skin .st-hud-a .bha-mode em {
+    color: color-mix(in srgb, var(--mode-schulte-ink) 72%, #0b1013);
+}
+.theme-light body.st-skin .st-hud-a #st-tip { color: color-mix(in srgb, var(--ink) 82%, transparent); }
+
+/* 2) 固定深色底上的文字保持浅色，不跟随浅色主题的深色 --ink/--dim */
+.theme-light .type-preview .tp-title,
+.theme-light .type-preview .tp-data { color: #eaf2f5; }
+.theme-light .type-preview .tp-body,
+.theme-light .type-preview .tp-label,
+.theme-light .type-preview .tp-a { color: rgba(238, 243, 244, .62); }
+.theme-light .sens-out > div { background: rgba(9, 12, 16, .86); }
+.theme-light .sens-out span { color: rgba(234, 242, 245, .72); }
+.theme-light .sens-out b,
+.theme-light .sens-out .sens-metric { color: var(--accent-raw, var(--accent)); }
+.theme-light .look-card-thumb .lt-aa { color: color-mix(in srgb, var(--pv, var(--accent-raw, var(--accent))) 62%, #fff); }
+.theme-light .bs-col-mini { color: color-mix(in srgb, var(--ink) 78%, transparent); }
+
+/* 3) 弱化文字在浅底上提高不透明度到可读水平 */
+.theme-light .stats-feed-count,
+.theme-light .stats-feed-empty,
+.theme-light .stats-feed-note,
+.theme-light .stats-filter,
+.theme-light .prep-hint { color: color-mix(in srgb, var(--ink) 72%, transparent); }
+.theme-light #btn-reset-all { color: #b3223a; }
+.theme-light .mi-idx { color: color-mix(in srgb, var(--ink) 72%, transparent); }
+.theme-light .pick-head-stamp { color: color-mix(in srgb, var(--ink) 62%, transparent); }
+
+/* 4) 主按钮：仅 speed 模式下 --ma 回退为压暗 accent，需浅色文字；其余模式 --ma 是亮色保持深字 */
+.theme-light #prep-screen[data-mode="speed"] .prep-start,
+.theme-light #prep-screen[data-mode="speed"] .prep-start:hover,
+.theme-light #prep-screen[data-mode="speed"] .prep-start:focus-visible,
+.theme-light #ov-mode-settings[data-mode="speed"] .oms-foot .btn.primary,
+.theme-light #ov-mode-settings[data-mode="speed"] .oms-foot .btn.primary:hover,
+.theme-light #ov-mode-settings[data-mode="speed"] .oms-foot .btn.primary:focus-visible {
+    color: var(--bg);
+}
+.theme-light #prep-screen[data-mode="bs"] .prep-start,
+.theme-light #prep-screen[data-mode="bs"] .prep-start:hover,
+.theme-light #prep-screen[data-mode="st"] .prep-start,
+.theme-light #prep-screen[data-mode="st"] .prep-start:hover,
+.theme-light #prep-screen[data-mode="rt"] .prep-start,
+.theme-light #prep-screen[data-mode="rt"] .prep-start:hover,
+.theme-light #ov-mode-settings[data-mode="bs"] .oms-foot .btn.primary,
+.theme-light #ov-mode-settings[data-mode="st"] .oms-foot .btn.primary,
+.theme-light #ov-mode-settings[data-mode="rt"] .oms-foot .btn.primary {
+    color: #061014;
+}
 </style>
 </head>
 
@@ -13422,6 +13621,15 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
                         </div>
 
                         <div class="panel set-pane" data-pane="look">
+                            <div class="theme-pick">
+                                <div class="bs-head">
+                                    <div>
+                                        <h3>主题</h3>
+                                        <p>一键切换整体配色 · 仍可在下方微调</p>
+                                    </div>
+                                </div>
+                                <div class="theme-list" id="theme-list"></div>
+                            </div>
                             <div class="slot" id="slot-look"></div>
                             <p class="bs-col-note">配色按浏览器保存。菜单沿用同一套色板——背景、强调色、目标球色都与场地保持同步。</p>
                             <div class="look-tune">
@@ -13916,6 +14124,16 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
     var EN = LANG === 'en';
 
     var DICT = {
+        /* theme picker */
+        '主题': 'Theme',
+        '一键切换整体配色 · 仍可在下方微调': 'One-click palette switch · fine-tune below',
+        '午夜': 'Midnight',
+        '纸张': 'Paper',
+        '高对比': 'High contrast',
+        '终端': 'Terminal',
+        '暮色': 'Dusk',
+        '暖砂': 'Sand',
+        '跟随系统': 'System',
         /* nav / chrome */
         '速通': 'Speedrun',
         '生存 · SURVIVAL': 'SURVIVAL',
@@ -18862,6 +19080,14 @@ const game = new AntiBallsheetGame(
         root.setProperty('--bg', bg);
         root.setProperty('--accent', rgbCss(aInk));
         root.setProperty('--target', rgbCss(tInk));
+        root.setProperty('--accent-raw', rgbCss(a));
+        root.setProperty('--target-raw', rgbCss(t));
+        // 浅色主题下模式色作文字时必须压暗；原变量保持不变供场地/按钮背景使用
+        ['speed', 'bigball', 'schulte', 'reaction'].forEach(function (m) {
+            var raw = getComputedStyle(doc.documentElement).getPropertyValue('--mode-' + m).trim();
+            var rgb = hexToRgb(raw);
+            root.setProperty('--mode-' + m + '-ink', rgbCss(light ? shade(rgb, 0.52) : rgb));
+        });
         root.setProperty('--ink', light ? '#0b1013' : '#eaf2f5');
         root.setProperty('--dim', light ? 'rgba(11,16,19,.58)' : 'rgba(234,242,245,.52)');
         root.setProperty('--line', light ? 'rgba(11,16,19,.16)' : 'rgba(255,255,255,.10)');
@@ -18874,6 +19100,183 @@ const game = new AntiBallsheetGame(
         root.setProperty('--grid-alpha', light ? '.07' : '.055');
         root.setProperty('--vig', light ? '.10' : '.55');
         root.setProperty('color-scheme', light ? 'light' : 'dark');
+        if (doc.documentElement.classList) {
+            doc.documentElement.classList.toggle('theme-light', light);
+        }
+    }
+
+    /* ============================================================
+       theme presets · 主题覆盖自定义取色器，切换后仍可手动微调
+       ============================================================ */
+    var THEME_KEY = 'absTheme';
+    var THEME_PRESETS = {
+        midnight: {
+            label: '午夜',
+            colors: {
+                'Main background': '#111111',
+                'Settings screen background': '#111111',
+                'Gamefield background': '#000000',
+                'Gamefield border': '#ffffff',
+                'Target color': '#fa96c8',
+                'Info text color': '#5bf2dc'
+            },
+            alpha: 100
+        },
+        paper: {
+            label: '纸张',
+            colors: {
+                'Main background': '#f4f1ea',
+                'Settings screen background': '#faf8f3',
+                'Gamefield background': '#000000',
+                'Gamefield border': '#3a3530',
+                'Target color': '#c5536f',
+                'Info text color': '#1d6f78'
+            },
+            alpha: 100
+        },
+        contrast: {
+            label: '高对比',
+            colors: {
+                'Main background': '#000000',
+                'Settings screen background': '#000000',
+                'Gamefield background': '#000000',
+                'Gamefield border': '#e8ff00',
+                'Target color': '#ff2e88',
+                'Info text color': '#e8ff00'
+            },
+            alpha: 100
+        },
+        terminal: {
+            label: '终端',
+            colors: {
+                'Main background': '#08120c',
+                'Settings screen background': '#0b1810',
+                'Gamefield background': '#000000',
+                'Gamefield border': '#4ade80',
+                'Target color': '#fbbf24',
+                'Info text color': '#4ade80'
+            },
+            alpha: 100
+        },
+        dusk: {
+            label: '暮色',
+            colors: {
+                'Main background': '#14121f',
+                'Settings screen background': '#1a1728',
+                'Gamefield background': '#000000',
+                'Gamefield border': '#b9a4ff',
+                'Target color': '#ff9e7d',
+                'Info text color': '#b9a4ff'
+            },
+            alpha: 100
+        },
+        sand: {
+            label: '暖砂',
+            colors: {
+                'Main background': '#e8e0d5',
+                'Settings screen background': '#f0ebe1',
+                'Gamefield background': '#000000',
+                'Gamefield border': '#6b5540',
+                'Target color': '#b45309',
+                'Info text color': '#8a5a2b'
+            },
+            alpha: 100
+        },
+        auto: {
+            label: '跟随系统',
+            system: true
+        }
+    };
+    var THEME_IDS = ['midnight', 'paper', 'contrast', 'terminal', 'dusk', 'sand', 'auto'];
+
+    function readTheme() {
+        try {
+            var id = localStorage.getItem(THEME_KEY);
+            return THEME_IDS.indexOf(id) >= 0 ? id : 'midnight';
+        } catch (e) { return 'midnight'; }
+    }
+    function saveTheme(id) {
+        try { localStorage.setItem(THEME_KEY, id); } catch (e) { }
+    }
+    function resolveThemeId(id) {
+        if (id !== 'auto') { return id; }
+        try {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+                return 'paper';
+            }
+        } catch (e) { }
+        return 'midnight';
+    }
+    function applyThemePreset(id) {
+        var resolved = resolveThemeId(id);
+        var preset = THEME_PRESETS[resolved];
+        if (!preset) { return; }
+        Object.keys(preset.colors).forEach(function (caption) {
+            var el = doc.getElementById('color-picker' + caption);
+            if (!el) { return; }
+            el.value = preset.colors[caption];
+            try { localStorage.setItem(el.id, el.value); } catch (e) { }
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        try { localStorage.setItem('color-pickerGamefield border-alpha', String(preset.alpha)); } catch (e) { }
+        if (typeof window.absSetFieldBorderAlpha === 'function') {
+            window.absSetFieldBorderAlpha(preset.alpha);
+        }
+        saveTheme(id);
+        applyTheme();
+        updateThemeCards();
+    }
+    function updateThemeCards() {
+        var current = readTheme();
+        $$('.theme-chip', ui).forEach(function (b) {
+            b.classList.toggle('is-on', b.getAttribute('data-theme') === current);
+        });
+    }
+    function initThemeUI() {
+        var list = $('#theme-list');
+        if (list && !list.children.length) {
+            THEME_IDS.forEach(function (id) {
+                var preset = THEME_PRESETS[id];
+                var btn = doc.createElement('button');
+                btn.type = 'button';
+                btn.className = 'theme-chip';
+                btn.setAttribute('data-theme', id);
+                var source = preset.system ? THEME_PRESETS[resolveThemeId(id)] : preset;
+                var sw = doc.createElement('i');
+                sw.className = 'tc-swatch';
+                sw.setAttribute('aria-hidden', 'true');
+                [source.colors['Main background'], source.colors['Info text color'], source.colors['Target color']].forEach(function (c) {
+                    var bar = doc.createElement('b');
+                    bar.style.background = c;
+                    sw.appendChild(bar);
+                });
+                var label = doc.createElement('span');
+                label.textContent = preset.label;
+                btn.appendChild(sw);
+                btn.appendChild(label);
+                list.appendChild(btn);
+            });
+        }
+        var themeList = $('#theme-list');
+        if (themeList) {
+            themeList.addEventListener('click', function (e) {
+                var btn = e.target && e.target.closest ? e.target.closest('.theme-chip') : null;
+                if (!btn) { return; }
+                var id = btn.getAttribute('data-theme');
+                if (THEME_IDS.indexOf(id) < 0) { return; }
+                applyThemePreset(id);
+                sfx(560);
+            });
+        }
+        try {
+            var mq = window.matchMedia('(prefers-color-scheme: light)');
+            var onChange = function () { if (readTheme() === 'auto') { applyThemePreset('auto'); } };
+            if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+            else if (mq.addListener) { mq.addListener(onChange); }
+        } catch (e) { }
+        if (readTheme() === 'auto') { applyThemePreset('auto'); }
+        updateThemeCards();
     }
 
     /* ============================================================
@@ -24200,6 +24603,7 @@ const game = new AntiBallsheetGame(
         applyAudioPrefs();
         patchEngine();
         bindUI();
+        initThemeUI();
         bindCursor();
         bindCursorSizePreview();
         bindStCursor();
