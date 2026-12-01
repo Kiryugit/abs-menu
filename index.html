@@ -386,8 +386,13 @@ label {
     --line-strong: rgba(255, 255, 255, .22);
     --panel: rgba(255, 255, 255, .035);
     --panel-2: rgba(255, 255, 255, .07);
-    --accent: #5bf2dc;
-    --target: #fa96c8;
+    /* mode palette · single source of truth (色值不变，仅归一) */
+    --mode-speed: #5bf2dc;
+    --mode-bigball: #fa96c8;
+    --mode-schulte: #d8ff5a;
+    --mode-reaction: #ffc15a;
+    --accent: var(--mode-speed);
+    --target: var(--mode-bigball);
     --accent-soft: rgba(91, 242, 220, .14);
     --glow-accent: rgba(91, 242, 220, .34);
     --glow-target: rgba(250, 150, 200, .30);
@@ -7240,10 +7245,10 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
     border-color: color-mix(in srgb, var(--side-accent) 18%, var(--line));
 }
 
-.home-side .card-current[data-mode="speed"] { --side-accent: #5bf2dc; }
-.home-side .card-current[data-mode="bigball"] { --side-accent: #fa96c8; }
-.home-side .card-current[data-mode="schulte"] { --side-accent: #d8ff5a; }
-.home-side .card-current[data-mode="reaction"] { --side-accent: #ffc15a; }
+.home-side .card-current[data-mode="speed"] { --side-accent: var(--mode-speed); }
+.home-side .card-current[data-mode="bigball"] { --side-accent: var(--mode-bigball); }
+.home-side .card-current[data-mode="schulte"] { --side-accent: var(--mode-schulte); }
+.home-side .card-current[data-mode="reaction"] { --side-accent: var(--mode-reaction); }
 
 .side-title em {
     margin-left: 8px;
@@ -7363,10 +7368,10 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
 
 .side-qrow:first-child { border-top: 0; padding-top: 2px; }
 .side-qrow:last-child { padding-bottom: 2px; }
-.side-qrow[data-mode="speed"] { --sq: #5bf2dc; }
-.side-qrow[data-mode="bigball"] { --sq: #fa96c8; }
-.side-qrow[data-mode="schulte"] { --sq: #d8ff5a; }
-.side-qrow[data-mode="reaction"] { --sq: #ffc15a; }
+.side-qrow[data-mode="speed"] { --sq: var(--mode-speed); }
+.side-qrow[data-mode="bigball"] { --sq: var(--mode-bigball); }
+.side-qrow[data-mode="schulte"] { --sq: var(--mode-schulte); }
+.side-qrow[data-mode="reaction"] { --sq: var(--mode-reaction); }
 
 .sq-name {
     display: flex;
@@ -8739,10 +8744,10 @@ body.ov-live:not(.st-skin) .st-cur.is-hot {
 }
 
 .stats-run:hover { background: color-mix(in srgb, var(--sr) 5%, transparent); }
-.stats-run[data-mode="speed"] { --sr: #5bf2dc; }
-.stats-run[data-mode="bigball"] { --sr: #fa96c8; }
-.stats-run[data-mode="schulte"] { --sr: #d8ff5a; }
-.stats-run[data-mode="reaction"] { --sr: #ffc15a; }
+.stats-run[data-mode="speed"] { --sr: var(--mode-speed); }
+.stats-run[data-mode="bigball"] { --sr: var(--mode-bigball); }
+.stats-run[data-mode="schulte"] { --sr: var(--mode-schulte); }
+.stats-run[data-mode="reaction"] { --sr: var(--mode-reaction); }
 
 .sr-dot {
     width: 7px;
@@ -10648,19 +10653,19 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
 #prep-screen[data-mode="bs"],
 #ov-mode-settings[data-mode="bs"],
 .hud-mode-settings[data-mode="bs"] {
-    --ma: #fa96c8;
+    --ma: var(--mode-bigball);
 }
 
 #prep-screen[data-mode="st"],
 #ov-mode-settings[data-mode="st"],
 .hud-mode-settings[data-mode="st"] {
-    --ma: #d8ff5a;
+    --ma: var(--mode-schulte);
 }
 
 #prep-screen[data-mode="rt"],
 #ov-mode-settings[data-mode="rt"],
 .hud-mode-settings[data-mode="rt"] {
-    --ma: #ffc15a;
+    --ma: var(--mode-reaction);
 }
 
 .hud-mode-settings {
@@ -12722,6 +12727,153 @@ body:has(#ov-mode-settings.is-open) .hud .hud-right {
     .type-grid { grid-template-columns: minmax(0, 1fr); }
     .type-preview { height: 44px; }
 }
+
+/* ---- home density pass · 精简空状态与视觉噪音，沿用现有变量与配色 ---- */
+
+/* 空状态时「最近记录」按内容收高，不再撑满整列留大片空白 */
+.home-lower:has(.home-recent-empty) {
+    flex: 0 0 auto;
+    min-height: 0;
+}
+.home-recent:has(.home-recent-empty) {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    min-height: 0;
+    height: auto;
+}
+.home-recent:has(.home-recent-empty) .home-recent-list {
+    flex: 0 0 auto;
+}
+.home-recent:has(.home-recent-empty) .home-recent-empty {
+    margin: 9px 0 2px;
+}
+
+/* Hero 精简：隐去次要标签，保留 REFLEX 信号条与圆点 */
+.home .hero-signal .hs-en { display: none; }
+
+/* 顶栏层级：仅宽屏收紧间距，窄屏沿用原版规则避免溢出 */
+@media (min-width: 701px) {
+    .top-actions { gap: 6px; }
+    .top-actions .chip { padding: 7px 10px; }
+    .top-actions .chip.gh { margin-right: 6px; }
+}
+
+/* 菜单层级：普通项提示语弱化，feature 卡保持突出 */
+.home .menu > .mi:not(.menu-duo) .mi-hint { opacity: .72; }
+
+/* ============================================================
+   full visual pass · 纯视觉，不改玩法 / 结构 / 配色
+   ============================================================ */
+
+/* 1) 子页面：说明文字可读性（仅放大到易读区间，不改行高与布局） */
+.screen[data-screen="help"] .doc section p,
+.screen[data-screen="about"] .doc p,
+.screen[data-screen="help"] .doc li,
+.screen[data-screen="about"] .doc li {
+    color: color-mix(in srgb, var(--ink) 82%, transparent);
+}
+.screen[data-screen="help"] .doc section,
+.screen[data-screen="about"] .doc section {
+    border-color: var(--line);
+}
+
+/* 2) 数据页空状态：给空白区一个居中的视觉锚点，不再孤零零一行 */
+#stats-empty {
+    padding: 24px 16px;
+    color: var(--dim);
+    letter-spacing: .12em;
+}
+
+/* 3) 关于页：链接列表增加行距与分隔，降低大空白的突兀感 */
+.screen[data-screen="about"] .doc a {
+    padding: 3px 0;
+}
+
+/* 4) 结算面板：空图表区域加低对比底纹，避免纯黑框 */
+.res-chart {
+    background:
+        linear-gradient(90deg, transparent 24.5%, var(--hairline) 25%, transparent 25.5%),
+        linear-gradient(0deg, transparent 49.5%, var(--hairline) 50%, transparent 50.5%),
+        rgba(0, 0, 0, .2);
+}
+.res-chart canvas:not([width]) { opacity: .35; }
+
+/* 5) 覆盖层卡片：增加内边距层级感，按钮更清晰 */
+.ov-card,
+.oms-card {
+    box-shadow: 0 44px 110px -50px #000, inset 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.ov-card.res .res-actions .btn {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+/* 6) HUD：顶部数据行与底部数据卡的可读性微调 */
+.hud-lab {
+    letter-spacing: .2em;
+    opacity: .9;
+}
+.hud-side .hud-time,
+.hud-side .hud-balls {
+    text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.hud-mode,
+.hud-pb {
+    letter-spacing: .16em;
+}
+
+/* 7) 模式设置抽屉：分组标签更清晰，滑杆数值更突出 */
+.oms-body .set-block .bs-head h3,
+.oms-body .set-pane h3 {
+    letter-spacing: .06em;
+}
+.oms-body .set-block label > b,
+.oms-body .set-pane label > b {
+    color: var(--ink);
+}
+
+/* ============================================================
+   system pass · 交互反馈 / 图标线性风格 / 排版节奏
+   ============================================================ */
+
+/* 1) 按下反馈：按钮与菜单项给出克制的下压与提亮 */
+.chip:active,
+.btn:active,
+.mi:active {
+    transform: translateY(1px);
+    filter: brightness(1.06);
+}
+
+/* 2) 图标线性风格统一：端点与转折一致，实心图标不受影响 */
+.mi-icon svg,
+.pause-ico svg,
+.hud-home svg,
+.assist-ico svg {
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* 3) 排版节奏：说明文字行高与标题字距，提升长文阅读舒适度 */
+.doc p,
+.doc li {
+    line-height: 1.7;
+}
+.doc h2,
+.doc h3 {
+    letter-spacing: .06em;
+}
+
+/* 4) 减少动效偏好：仅作用于菜单 UI 层，不影响游戏内状态反馈 */
+@media (prefers-reduced-motion: reduce) {
+    .ui-root *,
+    .ui-root *::before,
+    .ui-root *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
 </style>
 </head>
 
@@ -14423,9 +14575,9 @@ const colorPickers = [
     { styleName: '.info', cssProperty: 'color', captionText: 'Info text color', initialColor: DEFAULT_COLORS.title }
 ];
 const settings = [
-    { label: 'Balls to catch: ', id: 'balls-to-catch', valueId: 'balls-to-catch-value', min: 50, max: 500, value: 350, step: 50, labels: [50, 100, 150, 200, 250, 300, 350, 400, 450, 500] },
+    { label: 'Balls to catch: ', id: 'balls-to-catch', valueId: 'balls-to-catch-value', min: 50, max: 500, value: 100, step: 50, labels: [50, 100, 150, 200, 250, 300, 350, 400, 450, 500] },
     { label: 'Ball size: ', id: 'ball-size', valueId: 'ball-size-value', min: 5, max: 20, value: 10, labels: ['20%', '15%', '10%', '5%'] },
-    { label: 'Cursor size (visual only): ', id: 'cursor-size', valueId: 'cursor-size-value', min: 0, max: 64, value: 8, step: 2, labels: [64, 56, 48, 40, 32, 24, 16, 8, 0] }
+    { label: 'Cursor size (visual only): ', id: 'cursor-size', valueId: 'cursor-size-value', min: 0, max: 64, value: 16, step: 2, labels: [64, 56, 48, 40, 32, 24, 16, 8, 0] }
 ];</script>
     <script>function lookPreviewMarkup(kind) {
     switch (kind) {
@@ -14803,19 +14955,22 @@ function setToDefault() {
     setCursor(DEFAULTS["cursor-size"]);
 }
 function saveSettings(settings) {
-    localStorage.setItem('settings', JSON.stringify(settings));
+    try { localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) { }
 }
 function loadSettings() {
-    var storedSettings = localStorage.getItem('settings');
-    if (storedSettings) {
-        var settings = JSON.parse(storedSettings);
+    var settings = null;
+    try {
+        var raw = localStorage.getItem('settings');
+        settings = raw ? JSON.parse(raw) : null;
+    } catch (e) { settings = null; }
+    if (settings) {
         var settingsMap = {
             ballsToCatch: 'balls-to-catch',
             ballSize: 'ball-size',
             cursorSize: 'cursor-size',
             minimalDistance: 'minimal-distance'
         };
-        setCursor(settings.cursorSize);
+        setCursor(typeof settings.cursorSize === 'number' ? settings.cursorSize : DEFAULTS['cursor-size']);
         for (var setting in settings) {
             var sliderId = settingsMap[setting];
             var value = settings[setting];
@@ -14827,6 +14982,7 @@ function loadSettings() {
         }
     } else {
         setToDefault();
+        saveSettings(getSettings());
     }
 }
 function updateLabel(setting) {
@@ -14839,19 +14995,13 @@ function getSettings() {
     var ballsToCatch = parseInt(document.getElementById('balls-to-catch').value);
     var ballSize = parseInt(document.getElementById('ball-size').value);
     var cursorSize = parseInt(document.getElementById('cursor-size').value);
-    setCursor(cursorSize);
     var minimalDistance = DEFAULTS['minimal-distance'];
-
-    var settings = {
+    return {
         ballsToCatch: ballsToCatch,
         ballSize: ballSize,
         cursorSize: cursorSize,
         minimalDistance: minimalDistance
     };
-
-    saveSettings(settings);
-
-    return settings;
 }</script>
     <script>class GameStats {
     constructor(name) {
@@ -15307,14 +15457,17 @@ createSettingsTabs();
 loadSettings();
 document.getElementById('balls-to-catch').addEventListener('input', function () {
     updateLabel('balls-to-catch');
+    saveSettings(getSettings());
 });
 document.getElementById('ball-size').addEventListener('input', function () {
     updateLabel('ball-size');
+    saveSettings(getSettings());
 });
 document.getElementById('cursor-size').addEventListener('input', function () {
     var cursorSize = parseInt(document.getElementById('cursor-size').value);
     setCursor(cursorSize);
     updateLabel('cursor-size');
+    saveSettings(getSettings());
 });
 document.getElementById('set-to-default').addEventListener('click', function () {
     setToDefault();
@@ -15363,6 +15516,19 @@ const game = new AntiBallsheetGame(
     };
     /* size is fixed by the build, never restored from an older save */
     var LOCKED_KEYS = { ballPct: 1, cursorPct: 1 };
+    /* 与设置页滑杆边界/步长保持一致，避免存储值、UI 显示、游戏运算三方不一致 */
+    var BS_BOUNDS = {
+        pressure: [20, 120, 5],
+        gain: [10, 60, 5],
+        hp: [50, 300, 10],
+        cheese: [0, 200, 10]
+    };
+    function normBs(k, v) {
+        var b = BS_BOUNDS[k];
+        if (!b) { return v; }
+        v = Math.max(b[0], Math.min(b[1], v));
+        return b[0] + Math.round((v - b[0]) / b[2]) * b[2];
+    }
     var LS_SETTINGS = 'bsSettings';
     var LS_RUNS = 'BallSheetRuns';
     var MAX_RUNS = 300;
@@ -15379,7 +15545,7 @@ const game = new AntiBallsheetGame(
             for (k in DEFAULTS) {
                 if (!DEFAULTS.hasOwnProperty(k) || LOCKED_KEYS[k]) { continue; }
                 if (typeof parsed[k] === 'number' && isFinite(parsed[k])) {
-                    out[k] = parsed[k];
+                    out[k] = normBs(k, parsed[k]);
                 }
             }
         }
@@ -15387,7 +15553,7 @@ const game = new AntiBallsheetGame(
     }
     function saveSettings(patch) {
         var s = readSettings(), k;
-        for (k in patch) { if (patch.hasOwnProperty(k) && typeof patch[k] === 'number' && isFinite(patch[k])) { s[k] = patch[k]; } }
+        for (k in patch) { if (patch.hasOwnProperty(k) && typeof patch[k] === 'number' && isFinite(patch[k])) { s[k] = normBs(k, patch[k]); } }
         try { localStorage.setItem(LS_SETTINGS, JSON.stringify(s)); } catch (e) { }
         return s;
     }
@@ -15698,12 +15864,12 @@ const game = new AntiBallsheetGame(
     function colorState(cfg) {
         return {
             mode: (cfg.mode === 'field' || cfg.mode === 'solid') ? cfg.mode : 'hp',
-            base: hexToRgbArr(cfg.base, [200, 150, 0]),
-            gain: hexToRgbArr(cfg.gain, [60, 220, 120]),
-            lose: hexToRgbArr(cfg.lose, [224, 59, 59]),
-            fixed: hexToRgbArr(cfg.fixed, [250, 150, 200]),
-            edgeHi: hexToRgbArr(cfg.edgeHi, [60, 220, 120]),
-            edgeLo: hexToRgbArr(cfg.edgeLo, [224, 59, 59])
+            base: hexToRgbArr(cfg.base, hexToRgbArr(COLOR_DEFAULT.base)),
+            gain: hexToRgbArr(cfg.gain, hexToRgbArr(COLOR_DEFAULT.gain)),
+            lose: hexToRgbArr(cfg.lose, hexToRgbArr(COLOR_DEFAULT.lose)),
+            fixed: hexToRgbArr(cfg.fixed, hexToRgbArr(COLOR_DEFAULT.fixed)),
+            edgeHi: hexToRgbArr(cfg.edgeHi, hexToRgbArr(COLOR_DEFAULT.edgeHi)),
+            edgeLo: hexToRgbArr(cfg.edgeLo, hexToRgbArr(COLOR_DEFAULT.edgeLo))
         };
     }
     function hpRatio() {
@@ -18683,9 +18849,9 @@ const game = new AntiBallsheetGame(
        theme: the whole shell follows the in-game colour pickers
        ============================================================ */
     function applyTheme() {
-        var bg = store.get('color-pickerMain background', '#111111');
-        var accent = store.get('color-pickerInfo text color', '#5bf2dc');
-        var target = store.get('color-pickerTarget color', '#fa96c8');
+        var bg = store.get('color-pickerMain background', DEFAULT_COLORS.htmlBackground);
+        var accent = store.get('color-pickerInfo text color', DEFAULT_COLORS.title);
+        var target = store.get('color-pickerTarget color', DEFAULT_COLORS.ballBackground);
         var c = hexToRgb(bg), a = hexToRgb(accent), t = hexToRgb(target);
         var light = luminance(c) > 0.55;
         var root = doc.documentElement.style;
@@ -19236,8 +19402,9 @@ const game = new AntiBallsheetGame(
         try {
             Object.keys(localStorage).forEach(function (k) {
                 if (k.indexOf('GameStats_') !== 0) { return; }
-                var arr = JSON.parse(localStorage.getItem(k) || '[]');
-                if (Array.isArray(arr)) { n += arr.length; }
+                var d = JSON.parse(localStorage.getItem(k) || 'null');
+                if (Array.isArray(d)) { n += d.length; }              /* 兼容旧数组格式 */
+                else if (d && Array.isArray(d.scores)) { n += d.scores.length; }
             });
             ['BallSheetRuns', 'schulteRuns', 'reactionRuns'].forEach(function (k) {
                 var arr = JSON.parse(localStorage.getItem(k) || '[]');
@@ -22972,6 +23139,7 @@ const game = new AntiBallsheetGame(
        colour they use, editable from the 外观 screen
        ============================================================ */
     var BCOL_KEYS = ['base', 'gain', 'lose', 'fixed', 'edgeHi', 'edgeLo'];
+    /* 与 BallSheet 的 COLOR_DEFAULT 同源；API 未就绪时仅作只读兜底，勿在此处单独调色 */
     var BCOL_FALLBACK = {
         mode: 'hp', base: '#c89600', gain: '#a5ff00',
         lose: '#fa0000', fixed: '#fa96c8', edgeHi: '#3cdc78', edgeLo: '#e03b3b'
